@@ -41,4 +41,4 @@ tailscale serve --bg 3000
 - [Сервер](docs/server.md): обновление, копия базы, запуск без Docker, безопасность.
 - [Разработка](docs/development.md): команды, устройство проекта, правила расчётов.
 
-Сделано на React, NestJS, Prisma и MySQL.
+Сделано на React, NestJS, Prisma и MySQL. Лицензия [MIT](LICENSE).
