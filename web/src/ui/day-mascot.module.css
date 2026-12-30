@@ -1,0 +1,98 @@
+.mascot {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+}
+
+.mascot svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+
+/* Белый край, как у вырезанной наклейки. */
+.sticker {
+  fill: #fff;
+  stroke: #fff;
+  stroke-width: 20;
+  stroke-linejoin: round;
+}
+
+.body {
+  fill: currentColor;
+  stroke: #0c0c0d;
+  stroke-width: 7;
+}
+
+.eye {
+  transform-origin: 0 0;
+  animation: blink 5.5s infinite;
+}
+
+.white {
+  fill: #fff;
+}
+
+.lid,
+.brow,
+.mouth,
+.glasses,
+.dash {
+  fill: none;
+  stroke: #0c0c0d;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.lid {
+  stroke-width: 6;
+}
+
+.brow {
+  stroke-width: 5;
+}
+
+.mouth {
+  stroke-width: 6;
+}
+
+.glasses {
+  stroke-width: 4.5;
+}
+
+.dash {
+  stroke: var(--brand);
+  stroke-width: 7;
+}
+
+.sparks span {
+  position: absolute;
+  inset: 0;
+}
+
+.sparks i {
+  position: absolute;
+  top: -4px;
+  left: calc(50% - 4px);
+  width: 8px;
+  height: 8px;
+  border-radius: 3px;
+  background: #ffc928;
+}
+
+@keyframes blink {
+  0%,
+  96%,
+  100% {
+    transform: scaleY(1);
+  }
+  98% {
+    transform: scaleY(0.1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eyes {
+    animation: none;
+  }
+}

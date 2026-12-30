@@ -1,0 +1,28 @@
+.heatmap {
+  display: grid;
+  gap: 3px;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 28px repeat(12, 1fr);
+  align-items: center;
+  gap: 3px;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+
+.row i {
+  height: 20px;
+  border-radius: 5px;
+  background: var(--accent);
+  transition: opacity 0.4s ease;
+}
+
+.hours {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin: 4px 0 0 31px;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}

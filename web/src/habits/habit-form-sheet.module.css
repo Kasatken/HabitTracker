@@ -1,0 +1,202 @@
+.form {
+  display: grid;
+  gap: 20px;
+}
+
+.form legend,
+.field span {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--text);
+  font-weight: 500;
+  font-size: 0.9375rem;
+}
+
+.field {
+  display: grid;
+  align-content: end;
+}
+
+.field input {
+  width: 100%;
+  height: 52px;
+  padding: 0 16px;
+  border: 1.5px solid rgb(255 255 255 / 0.36);
+  border-radius: 16px;
+  background: rgb(0 0 0 / 0.35);
+  font-weight: 500;
+  transition: border-color 0.2s ease;
+}
+
+.field input::placeholder {
+  color: #9c9ca8;
+}
+
+.field input:focus {
+  border-color: var(--accent);
+  outline: none;
+}
+
+.goals {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.hint {
+  margin-top: -8px;
+  color: var(--text-muted);
+  font-size: 0.9375rem;
+}
+
+.extra {
+  display: grid;
+}
+
+.extra summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 0 16px;
+  border-radius: 16px;
+  background: var(--control);
+  box-shadow: var(--control-edge);
+  font-weight: 600;
+  list-style: none;
+  cursor: pointer;
+}
+
+.extra summary::-webkit-details-marker {
+  display: none;
+}
+
+.extra summary span {
+  flex: 1;
+}
+
+.extra summary > svg:last-child {
+  transition: rotate 0.25s ease;
+}
+
+.extra[open] summary > svg:last-child {
+  rotate: 180deg;
+}
+
+.extra fieldset {
+  margin-top: 20px;
+}
+
+.weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+}
+
+.weekdays button {
+  height: 44px;
+  border-radius: 14px;
+  background: rgb(0 0 0 / 0.35);
+  box-shadow: var(--control-edge);
+  color: var(--text-muted);
+  font-weight: 600;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.icons label:has(:checked) svg {
+  fill: #0a0a0a;
+}
+
+.weekdays button[aria-pressed='true'] {
+  background: var(--accent);
+  color: #0a0a0a;
+}
+
+.colors,
+.icons {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 6px;
+}
+
+.colors label,
+.icons label {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 44px;
+  border-radius: 14px;
+  cursor: pointer;
+}
+
+.colors input,
+.icons input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  border-radius: 14px;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.colors label::before {
+  width: 28px;
+  height: 28px;
+  border-radius: 10px;
+  background: var(--accent);
+  content: '';
+  transition: scale 0.25s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.colors label:has(:checked)::before {
+  scale: 1.2;
+  box-shadow:
+    0 0 0 3px var(--surface),
+    0 0 0 5px #fff;
+}
+
+.icons label:has(:checked) {
+  background: var(--accent);
+}
+
+.colors label:has(:focus-visible),
+.icons label:has(:focus-visible) {
+  outline: 2px solid #fff;
+}
+
+/* Кнопка всегда под рукой, а поля уходят под неё плавно. */
+.footer {
+  position: sticky;
+  z-index: 1;
+  bottom: calc(-24px - env(safe-area-inset-bottom));
+  margin: 0 -20px calc(-24px - env(safe-area-inset-bottom));
+  padding: 28px 20px calc(24px + env(safe-area-inset-bottom));
+  background: linear-gradient(transparent, #1b1b1f 28px);
+}
+
+.submit {
+  width: 100%;
+  height: 56px;
+  border-radius: 28px;
+  background: var(--text);
+  color: #000;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  transition: scale 0.15s ease-out;
+}
+
+.submit:not(:disabled):active {
+  scale: 0.96;
+}
+
+.submit:disabled {
+  opacity: 0.5;
+}
+
+@media (max-width: 420px) {
+  .icons {
+    grid-template-columns: repeat(6, 1fr);
+  }
+}

@@ -1,0 +1,45 @@
+.panel {
+  display: grid;
+  gap: 12px;
+}
+
+.panel p {
+  color: var(--text-muted);
+  text-wrap: pretty;
+}
+
+.panel strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.options {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  padding: 4px;
+  border-radius: 22px;
+  background: rgb(0 0 0 / 0.35);
+}
+
+.options button {
+  position: relative;
+  height: 44px;
+  color: var(--text-muted);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  transition: color 0.2s ease;
+}
+
+.options button[aria-pressed='true'] {
+  color: #0a0a0a;
+}
+
+.options button > :last-child {
+  position: relative;
+}
+
+.active {
+  position: absolute;
+  inset: 0;
+  background: var(--accent);
+}

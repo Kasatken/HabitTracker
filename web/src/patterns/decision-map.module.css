@@ -1,0 +1,270 @@
+.map {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  padding: 20px;
+  border-radius: 32px;
+  background: var(--surface);
+}
+
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.header h2 {
+  font: 900 1.625rem/1.05 var(--font-display);
+  letter-spacing: -0.055em;
+}
+
+.header p {
+  color: var(--text-muted);
+  font-size: 0.9375rem;
+}
+
+.header .expected {
+  display: grid;
+  flex: none;
+  justify-items: end;
+}
+
+.expected strong {
+  color: var(--text);
+  font: 700 2.25rem/1 var(--font-display);
+}
+
+.zone {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  padding: 10px 16px;
+  border: 3px solid var(--surface);
+  border-radius: 26px;
+  background: color-mix(in oklab, var(--zone) 22%, #0d0d10);
+  color: color-mix(in oklab, var(--zone) 45%, #fff);
+  font: 900 1.5rem/1 var(--font-display);
+  letter-spacing: -0.055em;
+  text-align: end;
+}
+
+.zone[data-zone='утро'] {
+  --zone: #ffb02e;
+}
+
+.zone[data-zone='день'] {
+  --zone: #3fa9ff;
+}
+
+.zone[data-zone='вечер'] {
+  --zone: #8b5cff;
+}
+
+.zone[data-left] {
+  text-align: start;
+}
+
+.field[data-direction='right'] .zone {
+  right: auto;
+}
+
+.field[data-direction='down'] .zone {
+  bottom: auto;
+}
+
+.field {
+  position: relative;
+  margin-inline: -10px;
+  touch-action: pan-y;
+}
+
+.edges {
+  position: absolute;
+  pointer-events: none;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.edge {
+  --line: #fff;
+}
+
+.edge[data-decision='done'] {
+  --line: var(--brand);
+}
+
+.edge > path {
+  fill: none;
+  stroke: var(--line);
+  transition: stroke 0.3s ease;
+}
+
+.edge > .head {
+  fill: var(--line);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.edge > .flow {
+  stroke: #0c0c0d;
+  stroke-width: 4;
+  stroke-dasharray: 0.1 14;
+  stroke-linecap: round;
+  animation: flow 0.7s linear infinite;
+}
+
+.edge[data-decision='skipped'] > .flow {
+  stroke: #0c0c0d;
+}
+
+.label rect {
+  fill: var(--brand);
+  stroke: #0c0c0d;
+  stroke-width: 3;
+}
+
+.label text {
+  fill: #0a0a0a;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+@keyframes flow {
+  to {
+    stroke-dashoffset: -14.1;
+  }
+}
+
+.nodes {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Точка привязки нулевого размера: круг и подпись центрируются вокруг неё. */
+.node {
+  position: absolute;
+  width: 0;
+  height: 0;
+  cursor: grab;
+}
+
+.circle {
+  position: absolute;
+  top: calc(var(--radius) * -1);
+  left: calc(var(--radius) * -1);
+  display: grid;
+  place-items: center;
+  width: calc(var(--radius) * 2);
+  height: calc(var(--radius) * 2);
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 6px 16px rgb(0 0 0 / 0.35);
+  transition: background-color 0.3s ease;
+}
+
+.circle > svg:first-child {
+  position: absolute;
+  inset: 0;
+  rotate: -90deg;
+}
+
+.circle circle {
+  fill: none;
+  stroke: rgb(0 0 0 / 0.45);
+  stroke-width: 9;
+}
+
+.circle .chance {
+  stroke: #fff;
+  stroke-linecap: round;
+}
+
+.circle > svg:not(:first-child) {
+  fill: #0a0a0a;
+}
+
+.node[data-decision='skipped'] .circle {
+  background: #6d6d78;
+}
+
+.node[data-decision='skipped'] .circle > svg:not(:first-child) {
+  opacity: 0.55;
+}
+
+/* У подписи своя подложка: она читается, что бы под ней ни проходило. */
+.caption {
+  position: absolute;
+  top: calc(var(--radius) + 4px);
+  display: grid;
+  justify-items: center;
+  width: max-content;
+  max-width: var(--caption);
+  padding: 1px 9px 2px;
+  border-radius: 11px;
+  background: #0d0d10;
+  font-size: 0.875rem;
+  line-height: 1.2;
+  translate: -50% 0;
+  pointer-events: none;
+}
+
+.name {
+  overflow: hidden;
+  max-width: 100%;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.numbers {
+  display: flex;
+  gap: 5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.numbers em {
+  color: var(--brand);
+  font-style: normal;
+  font-weight: 600;
+}
+
+.numbers em[data-worse] {
+  color: #ff8a9f;
+}
+
+.footer {
+  display: grid;
+  gap: 8px;
+}
+
+.hint {
+  color: var(--text-muted);
+  font-size: 1rem;
+  text-wrap: pretty;
+}
+
+.reset {
+  justify-self: center;
+  min-height: 44px;
+  padding: 0 16px;
+  color: var(--text-muted);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .edge > .head {
+    fill: var(--line);
+    stroke-width: 2;
+    stroke-linejoin: round;
+  }
+
+  .edge > .flow {
+    animation: none;
+  }
+}

@@ -1,0 +1,67 @@
+.bar {
+  position: fixed;
+  z-index: 20;
+  top: calc(8px + env(safe-area-inset-top));
+  right: var(--page-padding);
+  left: var(--page-padding);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 52px;
+  padding: 0 16px 0 8px;
+  border-radius: 26px;
+  background: rgb(40 40 46 / 0.92);
+  backdrop-filter: blur(24px) saturate(160%);
+  box-shadow:
+    inset 0 0.5px 0 rgb(255 255 255 / 0.18),
+    0 8px 24px rgb(0 0 0 / 0.4);
+}
+
+.mascot {
+  width: 38px;
+}
+
+.count {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  font: 700 1.125rem var(--font-display);
+}
+
+.count > span:last-child {
+  color: var(--text-muted);
+  font: 500 0.875rem var(--font-text);
+}
+
+.segments {
+  display: flex;
+  flex: 1;
+  gap: 4px;
+}
+
+.segments i {
+  flex: 1;
+  height: 8px;
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.5);
+  transition: background-color 0.4s ease;
+}
+
+.segments i[data-closed] {
+  box-shadow: none;
+  background: var(--accent);
+}
+
+/* На широком экране лицо дня и так всегда перед глазами. */
+@media (min-width: 900px) {
+  .bar {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .bar {
+    background: var(--control);
+    backdrop-filter: none;
+  }
+}

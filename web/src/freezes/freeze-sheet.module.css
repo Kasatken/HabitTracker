@@ -1,0 +1,124 @@
+.content {
+  display: grid;
+  gap: 20px;
+}
+
+.bank {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 14px 18px;
+}
+
+.tokens {
+  color: var(--frost);
+  font: 700 3.25rem/1 var(--font-display);
+}
+
+.next {
+  margin-top: 4px;
+  color: var(--text-muted);
+  font-size: 0.9375rem;
+}
+
+.progress {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+}
+
+.progress i {
+  height: 8px;
+  border-radius: 4px;
+  background: rgb(255 255 255 / 0.2);
+}
+
+.progress i[data-done] {
+  background: var(--frost);
+}
+
+.days {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  margin-inline: -20px;
+  padding: 4px 20px;
+  scrollbar-width: none;
+}
+
+.days button {
+  display: grid;
+  flex: none;
+  align-content: center;
+  justify-items: center;
+  width: 52px;
+  height: 68px;
+  border-radius: 18px;
+  background: var(--control);
+  box-shadow: var(--control-edge);
+  color: var(--text-muted);
+  font-size: 0.875rem;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.days strong {
+  color: var(--text);
+  font: 700 1.0625rem var(--font-display);
+}
+
+.days [data-frozen] {
+  background: color-mix(in oklab, var(--frost) 28%, #000);
+}
+
+.days [aria-pressed='true'] {
+  background: var(--text);
+  color: #55555c;
+}
+
+.days [aria-pressed='true'] strong {
+  color: #000;
+}
+
+.reasons {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.reasons button,
+.frozen {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 8px;
+  min-height: 104px;
+  border-radius: 22px;
+  background: color-mix(in oklab, var(--frost) 26%, #000);
+  box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--frost) 70%, #000);
+  color: var(--frost);
+  font-weight: 600;
+  transition:
+    scale 0.15s ease-out,
+    opacity 0.2s ease;
+}
+
+.reasons button:not(:disabled):active {
+  scale: 0.96;
+}
+
+.reasons button:disabled {
+  opacity: 0.4;
+}
+
+.frozen {
+  padding: 18px;
+}
+
+.frozen button {
+  min-height: 44px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}

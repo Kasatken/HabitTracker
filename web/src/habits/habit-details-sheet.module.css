@@ -1,0 +1,112 @@
+.title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.details {
+  display: grid;
+  gap: 20px;
+}
+
+/* Высота строки не меняется, когда легенду сменяет название дня. */
+.calendar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  touch-action: pan-y;
+}
+
+.legend {
+  min-height: 20px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px clamp(8px, 3vw, 16px);
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legend li::before {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  background: var(--accent);
+  content: '';
+}
+
+.legend [data-status='MINIMUM']::before {
+  background: linear-gradient(
+    color-mix(in oklab, var(--accent) 25%, transparent) 50%,
+    var(--accent) 50%
+  );
+}
+
+.legend [data-status='MISSED']::before {
+  border: 1.5px solid color-mix(in oklab, var(--accent) 65%, #000);
+  background: none;
+}
+
+.legend [data-status='FROZEN']::before {
+  background: var(--frost);
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px 12px;
+  margin: 0;
+}
+
+.facts dd {
+  margin: 0;
+  color: var(--accent);
+  font: 700 1.875rem/1.1 var(--font-display);
+  letter-spacing: -0.04em;
+}
+
+.facts dt {
+  margin-top: 4px;
+  color: var(--text);
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+.actions small {
+  display: block;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+
+.title svg {
+  flex: none;
+}
+
+.actions {
+  display: grid;
+  gap: 8px;
+}
+
+.actions > * {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 0 16px;
+  border-radius: 16px;
+  background: var(--control);
+  box-shadow: var(--control-edge);
+  color: inherit;
+  font-weight: 500;
+  text-decoration: none;
+  transition: scale 0.15s ease-out;
+}
+
+.actions > *:active {
+  scale: 0.98;
+}

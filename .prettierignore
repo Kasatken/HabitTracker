@@ -1,0 +1,3 @@
+dist
+api/src/generated
+package-lock.json

@@ -1,0 +1,41 @@
+.page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+
+.header {
+  display: grid;
+  grid-template-columns: clamp(104px, 30vw, 132px) 1fr;
+  align-items: center;
+  gap: 18px;
+}
+
+.page h1,
+.empty h1 {
+  font: 900 2.125rem/1 var(--font-display);
+  letter-spacing: -0.065em;
+}
+
+.empty .pet {
+  width: 140px;
+  margin: 12px auto;
+}
+
+.empty {
+  display: grid;
+  gap: 8px;
+  place-content: center;
+  max-width: 320px;
+  min-height: 60dvh;
+  margin-inline: auto;
+  font-size: 1.0625rem;
+  text-align: center;
+  text-wrap: balance;
+}
+
+@media (min-width: 900px) {
+  .page {
+    padding-top: 24px;
+  }
+}

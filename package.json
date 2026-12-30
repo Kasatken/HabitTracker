@@ -1,0 +1,39 @@
+{
+  "name": "habit-tracker",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "api",
+    "web"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "postinstall": "npm run generate -w api",
+    "dev": "node scripts/dev.ts",
+    "build": "npm run build --workspaces",
+    "start": "npm start -w api",
+    "test": "npm run test --workspaces",
+    "test:e2e": "playwright test",
+    "lint": "oxlint --type-aware",
+    "format": "prettier --write ."
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^24.0.0",
+    "mysql-memory-server": "^1.18.0",
+    "oxlint": "^1.100.0",
+    "oxlint-tsgolint": "^7.0.2001",
+    "prettier": "^3.4.2",
+    "typescript": "^6.0.2",
+    "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "mysql2": "^3.27.0",
+    "effect": "^3.22.1",
+    "@nestjs/cli": {
+      "minimatch": "^11.0.25"
+    }
+  }
+}

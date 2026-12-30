@@ -1,0 +1,89 @@
+.card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  overflow: hidden;
+  padding: 10px 0 14px;
+  border-radius: var(--radius-large);
+  background: var(--surface);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-inline: 16px 4px;
+}
+
+.header h2 {
+  flex: none;
+  font-size: 1.0625rem;
+}
+
+.header p {
+  flex: 1;
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: 0.9375rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.skip {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-block: -4px;
+  color: var(--text-muted);
+}
+
+.answers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 2px 16px;
+}
+
+.answers button {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  max-width: 100%;
+  padding: 0 13px;
+  border-radius: 22px;
+  background: var(--control);
+  box-shadow: var(--control-edge);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  transition: scale 0.15s ease-out;
+}
+
+.answers span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.answers button:active {
+  scale: 0.96;
+}
+
+.answers button[data-light] {
+  background: none;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.22);
+}
+
+/* На низком экране ответы листаются одной строкой, чтобы не отодвигать дела дня. */
+@media (max-height: 720px) and (max-width: 899px) {
+  .answers {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-right: 40px;
+    mask-image: linear-gradient(90deg, #000 calc(100% - 40px), transparent);
+    scrollbar-width: none;
+  }
+}

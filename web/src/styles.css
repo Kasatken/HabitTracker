@@ -1,0 +1,135 @@
+@import '@fontsource-variable/onest';
+@import '@fontsource/montserrat-alternates/700.css';
+@import '@fontsource/montserrat-alternates/900.css';
+
+:root {
+  color-scheme: dark;
+
+  --background: #000;
+  --surface: #1b1b1f;
+  --text: #fff;
+  --text-muted: #d0d0d9;
+  /* Кнопка всегда светлее подложки и с видимым краем, на каком бы фоне ни стояла. */
+  --control: #38383f;
+  --control-edge: inset 0 0 0 1.5px rgb(255 255 255 / 0.2);
+  --brand: #b9f52a;
+  --frost: #9fdcff;
+
+  --font-text: 'Onest Variable', system-ui, sans-serif;
+  --font-display: 'Montserrat Alternates', system-ui, sans-serif;
+
+  --radius-large: 28px;
+  --radius-medium: 18px;
+  --radius-small: 12px;
+
+  --page-padding: 16px;
+  --nav-space: 112px;
+}
+
+[data-color='orange'] {
+  --accent: #ff7a2f;
+}
+[data-color='yellow'] {
+  --accent: #ffc928;
+}
+[data-color='lime'] {
+  --accent: #b9f52a;
+}
+[data-color='green'] {
+  --accent: #5fe06a;
+}
+[data-color='blue'] {
+  --accent: #5cb8f0;
+}
+[data-color='violet'] {
+  --accent: #9a8cff;
+}
+[data-color='pink'] {
+  --accent: #ff7a95;
+}
+[data-color='silver'] {
+  --accent: #c9ccd3;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body,
+h1,
+h2,
+h3,
+p,
+ul,
+fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+ul {
+  list-style: none;
+}
+
+/* Место под полосу прокрутки занято всегда, иначе страница прыгает при открытии окон. */
+html {
+  scrollbar-gutter: stable;
+  scrollbar-color: rgb(255 255 255 / 0.22) transparent;
+}
+
+body {
+  min-height: 100dvh;
+  overflow-x: hidden;
+  background: var(--background);
+  color: var(--text);
+  font: 400 1rem/1.4 var(--font-text);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  font-weight: 600;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:disabled {
+  cursor: default;
+}
+
+dialog:focus {
+  outline: none;
+}
+
+:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+/* Текст только для программ чтения с экрана. */
+.visually-hidden {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  white-space: nowrap;
+  clip-path: inset(50%);
+}

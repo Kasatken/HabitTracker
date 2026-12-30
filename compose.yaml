@@ -1,0 +1,40 @@
+services:
+  database:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: tracker
+      MYSQL_USER: tracker
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Впиши пароль базы в .env}
+      MYSQL_RANDOM_ROOT_PASSWORD: 'yes'
+    volumes:
+      - database:/var/lib/mysql
+    healthcheck:
+      # Через 127.0.0.1, потому что во время первой настройки база слушает только сокет.
+      test: mysqladmin ping -h 127.0.0.1 --silent
+      interval: 5s
+      retries: 30
+
+  app:
+    build: .
+    init: true
+    restart: unless-stopped
+    depends_on:
+      database:
+        condition: service_healthy
+    environment:
+      APP_URL: ${APP_URL:?Впиши адрес трекера в .env}
+      DATABASE_URL: mysql://tracker:${MYSQL_PASSWORD}@database:3306/tracker?allowPublicKeyRetrieval=true
+    ports:
+      # Только для самого сервера: в сеть трекер отдаёт tailscale serve.
+      - 127.0.0.1:3000:3000
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://localhost:3000/api/health').then((r) => process.exit(r.ok ? 0 : 1))"
+      interval: 30s
+
+volumes:
+  database:

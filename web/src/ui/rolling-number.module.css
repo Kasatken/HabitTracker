@@ -1,0 +1,13 @@
+.number {
+  position: relative;
+  display: inline-flex;
+}
+
+.slot {
+  position: relative;
+  display: inline-grid;
+}
+
+.slot > * {
+  display: inline-block;
+}

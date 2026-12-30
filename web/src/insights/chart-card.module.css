@@ -1,0 +1,23 @@
+.card {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  padding: 20px;
+  border-radius: 32px;
+  background: var(--surface);
+}
+
+.card h2 {
+  font: 900 1.5rem/1.05 var(--font-display);
+  letter-spacing: -0.055em;
+}
+
+.card > p {
+  color: var(--text-muted);
+  font-size: 1rem;
+  text-wrap: pretty;
+}
+
+.card > :nth-child(3) {
+  margin-top: 12px;
+}

@@ -1,0 +1,142 @@
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px;
+  /* Пока фон возвращается из окна в карточку, она остаётся над соседними. */
+  transition: z-index 0s 0.5s;
+}
+
+.card[data-open] {
+  z-index: 1;
+  transition: none;
+}
+
+.background {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: linear-gradient(
+    color-mix(in oklab, var(--accent) 36%, #000),
+    color-mix(in oklab, var(--accent) 24%, #000)
+  );
+}
+
+/* Подсветка закрытой карточки проявляется поверх фона, а не сменяет его рывком. */
+.background::before {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    110% 90% at 50% 100%,
+    color-mix(in oklab, var(--accent) 48%, transparent),
+    transparent
+  );
+  content: '';
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+
+.card[data-closed] .background::before {
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  .background::after {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(
+      220px circle at var(--x, 50%) var(--y, 0%),
+      color-mix(in oklab, var(--accent) 40%, transparent),
+      transparent
+    );
+    content: '';
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+
+  .card:hover .background::after {
+    opacity: 1;
+  }
+}
+
+.card > :not(.background) {
+  position: relative;
+  transition: opacity 0.25s ease 0.15s;
+}
+
+.card[data-open] > :not(.background) {
+  opacity: 0;
+  transition: opacity 0.1s ease;
+}
+
+.open {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  border-radius: 16px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.header svg {
+  flex: none;
+}
+
+.header {
+  display: flex;
+  min-height: 24px;
+  align-items: center;
+  gap: 8px;
+}
+
+.title {
+  display: -webkit-box;
+  flex: 1;
+  overflow: hidden;
+  font-size: 1rem;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.shortcut {
+  display: none;
+}
+
+.stats {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0 8px;
+  color: color-mix(in oklab, var(--accent) 22%, #fff);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.consistency {
+  color: var(--text);
+  font: 700 1.0625rem var(--font-display);
+  letter-spacing: -0.03em;
+}
+
+.risk {
+  color: var(--text);
+  font-weight: 600;
+}
+
+/* Номера клавиш нужны только рядом с подсказкой о них. */
+@media (hover: hover) and (min-width: 900px) {
+  .shortcut {
+    display: block;
+    min-width: 22px;
+    border-radius: 7px;
+    background: rgb(0 0 0 / 0.35);
+    color: color-mix(in oklab, var(--accent) 30%, #fff);
+    font: 500 0.8125rem/22px var(--font-text);
+    text-align: center;
+  }
+}

@@ -1,0 +1,39 @@
+/* Белый пузырь. Хвостик смотрит влево, а если питомец стоит сверху, это задают переменные --tail-*. */
+.bubble {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  min-height: 44px;
+  margin-top: 12px;
+  padding: 9px 14px;
+  border-radius: 18px;
+  background: #fff;
+  color: #0a0a0a;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: start;
+  overflow-wrap: anywhere;
+  transform-origin: 0 24px;
+}
+
+.bubble::before {
+  position: absolute;
+  top: var(--tail-top, 12px);
+  left: var(--tail-left, -9px);
+  width: 20px;
+  height: 20px;
+  background: inherit;
+  clip-path: var(--tail-shape, polygon(0 20%, 100% 0, 100% 100%));
+  content: '';
+}
+
+.bubble > span {
+  position: relative;
+}
+
+.bubble svg {
+  flex: none;
+}

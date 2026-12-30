@@ -1,0 +1,32 @@
+.reasons {
+  display: grid;
+  gap: 14px;
+}
+
+.reasons li {
+  display: grid;
+  grid-template-columns: 20px 1fr auto;
+  align-items: center;
+  gap: 6px 12px;
+}
+
+.reasons strong {
+  font: 700 1rem var(--font-display);
+  letter-spacing: -0.03em;
+}
+
+.track {
+  grid-column: 2 / -1;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: rgb(255 255 255 / 0.14);
+}
+
+.track i {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: var(--accent);
+  transform-origin: left;
+}

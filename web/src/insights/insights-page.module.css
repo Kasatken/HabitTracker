@@ -1,0 +1,161 @@
+.page {
+  display: grid;
+  gap: 16px;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.header h1 {
+  font: 900 clamp(1.25rem, 6.6vw, 2.125rem)/1 var(--font-display);
+  letter-spacing: -0.065em;
+}
+
+.periods {
+  display: flex;
+  padding: 4px;
+  border-radius: 22px;
+  background: var(--surface);
+}
+
+.periods button {
+  position: relative;
+  height: 40px;
+  padding: 0 clamp(9px, 3vw, 14px);
+  white-space: nowrap;
+  color: var(--text-muted);
+  font-size: clamp(0.8125rem, 3.7vw, 0.9375rem);
+  font-weight: 500;
+  transition: color 0.2s ease;
+}
+
+.periods button[aria-pressed='true'] {
+  color: #0a0a0a;
+}
+
+.periods button > :last-child {
+  position: relative;
+}
+
+.activePeriod {
+  position: absolute;
+  inset: 0;
+  background: var(--text);
+}
+
+.filter {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  margin-inline: calc(var(--page-padding) * -1);
+  padding: 2px var(--page-padding);
+  scrollbar-width: none;
+}
+
+.filter button {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 16px;
+  border-radius: 22px;
+  background: var(--control);
+  box-shadow: var(--control-edge);
+  font-weight: 600;
+  transition: background-color 0.25s ease;
+}
+
+.filter button[aria-pressed='true'] svg {
+  fill: #0a0a0a;
+}
+
+.filter button[aria-pressed='true'] {
+  background: var(--accent);
+  box-shadow: none;
+  color: #0a0a0a;
+}
+
+.overview {
+  display: grid;
+  gap: 16px;
+  padding: 20px;
+  border-radius: var(--radius-large);
+  background: color-mix(in oklab, var(--accent) 28%, #000);
+  transition: background-color 0.4s ease;
+}
+
+.index {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 12px;
+  color: var(--text-muted);
+  font: 400 1rem var(--font-text);
+}
+
+.index strong {
+  display: flex;
+  color: var(--text);
+  font: 700 3.25rem/1.1 var(--font-display);
+  letter-spacing: -0.04em;
+}
+
+.index small {
+  display: block;
+  font-size: 0.9375rem;
+}
+
+.later {
+  padding: 8px 4px;
+  color: var(--text-muted);
+  text-wrap: balance;
+}
+
+.subtitle {
+  margin: 14px 4px 0;
+  font: 900 1.5rem/1.05 var(--font-display);
+  letter-spacing: -0.055em;
+}
+
+.totals {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin: 0;
+}
+
+.totals dd {
+  margin: 0;
+  font: 700 1.25rem var(--font-display);
+  letter-spacing: -0.03em;
+}
+
+.totals dt {
+  color: var(--text-muted);
+  font-size: 0.9375rem;
+}
+
+@media (min-width: 900px) {
+  .page {
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+    padding-top: 24px;
+  }
+
+  .filter {
+    flex-wrap: wrap;
+  }
+
+  .header,
+  .filter,
+  .subtitle,
+  .later,
+  .page > :nth-child(2),
+  .overview {
+    grid-column: 1 / -1;
+  }
+}

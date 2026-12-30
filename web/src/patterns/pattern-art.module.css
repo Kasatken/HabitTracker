@@ -1,0 +1,89 @@
+.chain {
+  position: relative;
+  display: flex;
+  gap: 18px;
+}
+
+.chain > span {
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  border: 4px solid #fff;
+  border-radius: 20px;
+  background: #0c0c0d;
+}
+
+.chain > svg {
+  position: absolute;
+  top: 19px;
+  left: calc(50% - 11px);
+}
+
+/* Наклейка: чёрная плитка с белым краем, рисунок цветом карточки. */
+.tile {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  min-width: 92px;
+  height: 64px;
+  border: 4px solid #fff;
+  border-radius: 20px;
+  background: #0c0c0d;
+  color: var(--accent);
+  rotate: -5deg;
+}
+
+.tile svg {
+  display: block;
+  fill: currentColor;
+}
+
+.battery {
+  position: relative;
+  width: 58px;
+  height: 32px;
+  padding: 4px;
+  border: 4px solid currentColor;
+  border-radius: 11px;
+}
+
+.battery::after {
+  position: absolute;
+  top: 6px;
+  right: -11px;
+  width: 6px;
+  height: 12px;
+  border-radius: 0 4px 4px 0;
+  background: currentColor;
+  content: '';
+}
+
+.battery i {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: currentColor;
+  transform-origin: left;
+}
+
+.weekday {
+  display: block;
+  margin: 4px 10px 0 0;
+  font-size: 3.5rem;
+}
+
+.dominoes {
+  display: flex;
+  justify-content: center;
+  gap: 9px;
+  padding-right: 24px;
+}
+
+.dominoes i {
+  width: 8px;
+  height: 36px;
+  border-radius: 3px;
+  background: currentColor;
+  transform-origin: 100% 100%;
+}

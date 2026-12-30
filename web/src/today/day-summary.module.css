@@ -1,0 +1,162 @@
+.summary {
+  display: grid;
+  grid-template-columns: clamp(116px, 36vw, 148px) minmax(0, 1fr);
+  grid-template-areas:
+    'header header'
+    'mascot score';
+  align-items: center;
+  gap: 16px clamp(16px, 5vw, 24px);
+}
+
+.header {
+  grid-area: header;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.header h1 {
+  font-size: 1.375rem;
+  letter-spacing: -0.015em;
+}
+
+.header h1::first-letter {
+  text-transform: uppercase;
+}
+
+.freezes {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 16px;
+  border-radius: 22px;
+  background: color-mix(in oklab, var(--frost) 28%, #000);
+  color: var(--frost);
+  font: 700 0.9375rem var(--font-display);
+  text-decoration: none;
+  transition: scale 0.15s ease-out;
+}
+
+.freezes:active {
+  scale: 0.96;
+}
+
+.mascot {
+  grid-area: mascot;
+}
+
+.score {
+  grid-area: score;
+  min-width: 0;
+}
+
+.count {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font: 700 3.25rem/1 var(--font-display);
+  letter-spacing: -0.04em;
+}
+
+.total {
+  color: var(--text-muted);
+  font: 500 1.125rem var(--font-text);
+  letter-spacing: 0;
+}
+
+.points {
+  margin-top: 8px;
+  color: var(--text-muted);
+}
+
+.phrase {
+  font-size: 1.375rem;
+  font-weight: 600;
+}
+
+.cancelPause {
+  min-height: 44px;
+  color: var(--frost);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.shortcuts {
+  display: none;
+}
+
+/* На низком экране важнее показать первые карточки. */
+@media (max-width: 899px) and (max-height: 720px) {
+  .summary {
+    grid-template-columns: 104px minmax(0, 1fr);
+    gap: 8px 20px;
+  }
+
+  .count {
+    font-size: 2.25rem;
+  }
+
+  .points {
+    margin-top: 2px;
+    font-size: 0.9375rem;
+  }
+}
+
+@media (min-width: 900px) {
+  .summary {
+    position: sticky;
+    top: 40px;
+    grid-template-columns: 1fr;
+    grid-template-areas: 'header' 'mascot' 'score' 'shortcuts';
+    align-self: start;
+    gap: 24px;
+  }
+
+  .mascot {
+    width: 220px;
+  }
+
+  .score {
+    --tail-top: -9px;
+    --tail-left: 34px;
+    --tail-shape: polygon(30% 0, 100% 100%, 0 100%);
+  }
+
+  .step {
+    grid-area: step;
+  }
+
+  .step:empty {
+    display: none;
+  }
+
+  .count {
+    font-size: 4.5rem;
+  }
+}
+
+@media (min-width: 900px) and (hover: hover) {
+  .shortcuts {
+    grid-area: shortcuts;
+    display: block;
+    color: var(--text-muted);
+    font-size: 0.9375rem;
+    line-height: 1.9;
+  }
+
+  .shortcuts button {
+    min-height: 32px;
+    color: var(--text-muted);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .shortcuts kbd {
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: var(--control);
+    color: var(--text);
+    font: inherit;
+  }
+}

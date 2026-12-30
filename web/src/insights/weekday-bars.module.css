@@ -1,0 +1,42 @@
+.bars {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 8px;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+  text-align: center;
+}
+
+.bars li {
+  display: grid;
+  gap: 6px;
+}
+
+.track {
+  position: relative;
+  height: 96px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: rgb(255 255 255 / 0.12);
+}
+
+.track i {
+  position: absolute;
+  inset: 0;
+  background: var(--accent);
+  opacity: 0.6;
+  transform-origin: bottom;
+}
+
+.bars [data-weakest] {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.bars [data-weakest] i {
+  opacity: 1;
+}
+
+.value {
+  font-variant-numeric: tabular-nums;
+}

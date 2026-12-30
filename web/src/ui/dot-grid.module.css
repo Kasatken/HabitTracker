@@ -1,0 +1,77 @@
+.grid {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+
+.grid g {
+  animation: light-up 0.45s calc(var(--wave) * 16ms) backwards ease-out;
+}
+
+.grid rect {
+  fill: var(--accent);
+  transform-box: fill-box;
+  transform-origin: center;
+  transition:
+    fill-opacity 0.35s ease,
+    scale 0.45s cubic-bezier(0.3, 1.8, 0.5, 1);
+}
+
+/* Дни вне плана едва заметны и не спорят с отметками. */
+.grid [data-status='NONE'] rect {
+  fill-opacity: 0.2;
+  scale: 0.24;
+}
+
+/* Пропуск — пустая рамка. */
+.grid [data-status='MISSED'] rect,
+.grid [data-status='MOVED'] rect {
+  fill-opacity: 0;
+  stroke: var(--accent);
+  stroke-opacity: 0.32;
+  stroke-width: 1;
+  scale: 0.86;
+}
+
+.grid [data-status='MINIMUM'] rect {
+  fill-opacity: 0.16;
+}
+
+.grid [data-status='MINIMUM'] .half {
+  fill-opacity: 1;
+}
+
+.grid [data-status='FROZEN'] rect {
+  fill: var(--frost);
+}
+
+.grid [data-today] rect {
+  stroke: #fff;
+  stroke-opacity: 1;
+  stroke-width: 1.4;
+}
+
+.grid [data-today][data-status='NONE'] rect {
+  fill-opacity: 0;
+  scale: 1;
+}
+
+.grid [data-today] .half {
+  stroke: none;
+}
+
+@keyframes light-up {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .grid g {
+    animation: none;
+  }
+
+  .grid rect {
+    transition: none;
+  }
+}
