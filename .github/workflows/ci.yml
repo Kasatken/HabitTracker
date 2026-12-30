@@ -1,0 +1,68 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Код и тесты
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx prettier --check .
+      - run: npm run lint
+      - run: npx tsc
+      - run: npm test
+
+  browser:
+    name: Сценарии в браузере
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+
+  docker:
+    name: Запуск в Docker
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - name: Настройки
+        run: |
+          echo "APP_URL=https://tracker.test" > .env
+          echo "MYSQL_PASSWORD=$(openssl rand -hex 24)" >> .env
+      - run: docker compose up -d --build --wait --wait-timeout 180
+      - name: Трекер отвечает своему пользователю и не пускает чужих
+        run: |
+          curl -fsS http://localhost:3000/api/health
+          curl -fsS -H 'Host: tracker.test' -H 'Tailscale-User-Login: ci@test' http://localhost:3000/api/today
+          test "$(curl -s -o /dev/null -w '%{http_code}' -H 'Host: tracker.test' http://localhost:3000/api/today)" = 401
+      - name: Копия базы создаётся
+        run: |
+          docker compose exec -T database sh -c 'mysqldump --no-tablespaces -u tracker -p"$MYSQL_PASSWORD" tracker' > backup.sql
+          grep -c 'CREATE TABLE' backup.sql
+      - if: failure()
+        run: docker compose logs
