@@ -23,10 +23,12 @@ func main() {
 }
 
 func run() error {
-	token, secret := os.Getenv("TELEGRAM_TOKEN"), os.Getenv("BOT_SECRET")
-	if token == "" || secret == "" {
-		return errors.New("впиши TELEGRAM_TOKEN и BOT_SECRET в .env")
+	for _, name := range []string{"TELEGRAM_TOKEN", "BOT_SECRET"} {
+		if os.Getenv(name) == "" {
+			return fmt.Errorf("настройка %s пустая: впиши её в .env и выполни docker compose up -d", name)
+		}
 	}
+	token, secret := os.Getenv("TELEGRAM_TOKEN"), os.Getenv("BOT_SECRET")
 
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
