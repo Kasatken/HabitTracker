@@ -23,7 +23,12 @@
   --radius-small: 12px;
 
   --page-padding: 16px;
-  --nav-space: 112px;
+  --timer-space: 0px;
+  --nav-space: calc(112px + var(--timer-space));
+}
+
+:root:has([data-timer]) {
+  --timer-space: 64px;
 }
 
 [data-color='orange'] {
@@ -79,6 +84,10 @@ html {
   scrollbar-color: rgb(255 255 255 / 0.22) transparent;
 }
 
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+
 body {
   min-height: 100dvh;
   overflow-x: hidden;
@@ -97,7 +106,9 @@ h3 {
 }
 
 button,
-input {
+input,
+select,
+textarea {
   font: inherit;
   color: inherit;
 }

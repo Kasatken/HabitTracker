@@ -3,6 +3,7 @@ import {
   ArchiveIcon,
   CalendarBlankIcon,
   PencilSimpleIcon,
+  TimerIcon,
 } from '@phosphor-icons/react';
 import { type PointerEvent, useState } from 'react';
 import { Link } from 'react-router';
@@ -14,12 +15,14 @@ import {
 } from '../api/queries.ts';
 import { hasTime, TimeHeatmap } from '../insights/time-heatmap.tsx';
 import { hasWeekdays, WeekdayBars } from '../insights/weekday-bars.tsx';
+import { canUseTimer, startTimer, useTimer } from '../timer/timer.ts';
 import { describeSoon, formatDay } from '../ui/dates.ts';
 import { DotGrid } from '../ui/dot-grid.tsx';
 import { Sheet } from '../ui/sheet.tsx';
 import { showToast } from '../ui/toast.tsx';
 import styles from './habit-details-sheet.module.css';
 import { HabitIcon } from './habit-icon.tsx';
+import { WeekEditor } from './week-editor.tsx';
 
 interface Props {
   habit: HabitCard;
@@ -41,6 +44,7 @@ export function HabitDetailsSheet({ habit, today, onClose }: Props) {
   const archive = useArchive();
   const restore = useRestore();
   const move = useMove();
+  const hasTimer = useTimer() === null && canUseTimer(habit);
 
   function archiveHabit() {
     onClose();
@@ -95,6 +99,18 @@ export function HabitDetailsSheet({ habit, today, onClose }: Props) {
         )}
 
         <div className={styles.actions}>
+          {hasTimer && (
+            <button
+              type="button"
+              onClick={() => {
+                onClose();
+                startTimer(habit, today);
+              }}
+            >
+              <TimerIcon size={20} weight="bold" />
+              Таймер: {habit.fullGoal}
+            </button>
+          )}
           {habit.canMoveTo && (
             <button
               type="button"
@@ -107,6 +123,7 @@ export function HabitDetailsSheet({ habit, today, onClose }: Props) {
               Перенести на {describeSoon(habit.canMoveTo, today)}
             </button>
           )}
+          <WeekEditor habit={habit} today={today} />
           <Link to={`/habits/${habit.id}/edit`} replace>
             <PencilSimpleIcon size={20} weight="fill" />
             Изменить

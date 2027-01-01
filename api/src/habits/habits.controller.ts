@@ -66,4 +66,12 @@ export class HabitsController {
   ): Promise<void> {
     return this.habits.setArchived(user, habitId, false);
   }
+  @Delete(':habitId')
+  @HttpCode(204)
+  remove(
+    @CurrentUser() user: User,
+    @Param({ schema: habitParamsSchema }) { habitId }: HabitParams,
+  ): Promise<void> {
+    return this.habits.remove(user, habitId);
+  }
 }

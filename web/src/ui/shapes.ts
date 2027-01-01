@@ -1,6 +1,6 @@
 /** Настроения питомца. Все формы состоят из одинакового числа точек и перетекают друг в друга. */
 
-export type Mood = 'asleep' | 'started' | 'happy' | 'proud' | 'frozen';
+export type Mood = 'asleep' | 'started' | 'happy' | 'proud' | 'frozen' | 'sad';
 type Point = [x: number, y: number];
 
 interface Face {
@@ -9,7 +9,7 @@ interface Face {
   radiusAt: (angle: number) => number;
   /** 0 — глаза закрыты, 0.5 — скучающий прищур, 1 — открыты. */
   eyesOpen: number;
-  /** 0 — прямой рот, 1 — широкая улыбка. */
+  /** −1 — уголки вниз, 0 — прямой рот, 1 — широкая улыбка. */
   smile: number;
   /** Брови вверх: удивление и радость. */
   brows: number;
@@ -57,6 +57,13 @@ export const FACES: Record<Mood, Face> = {
     smile: 0.3,
     brows: 0.3,
   },
+  sad: {
+    color: '#ff8a9f',
+    radiusAt: (angle) => 0.93 + 0.05 * Math.cos(5 * (angle + UP)),
+    eyesOpen: 0.5,
+    smile: -0.6,
+    brows: 0,
+  },
 };
 
 export function createOutline(mood: Mood): Point[] {
@@ -96,6 +103,8 @@ export function createEye(open: number): { white: string; lid: string } {
 }
 
 export function createMouth(smile: number): string {
-  const width = 11 + smile * 10;
-  return `M${-width} 38 Q0 ${38 + smile * 24} ${width} 38`;
+  const width = 11 + Math.abs(smile) * 10;
+  // Грустный рот начинается ниже, чтобы уголки не сползли за край лица.
+  const y = smile < 0 ? 46 : 38;
+  return `M${-width} ${y} Q0 ${y + smile * 24} ${width} ${y}`;
 }

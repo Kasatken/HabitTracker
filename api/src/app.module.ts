@@ -6,12 +6,15 @@ import { AuthGuard } from './auth/auth.guard.js';
 import { OriginGuard } from './auth/origin.guard.js';
 import { UserThrottlerGuard } from './auth/user-throttler.guard.js';
 import { BehaviorModule } from './behavior/behavior.module.js';
+import { ConnectorsModule } from './connectors/connectors.module.js';
 import { DatabaseModule } from './database.module.js';
 import { DaysModule } from './days/days.module.js';
 import { FreezesModule } from './freezes/freezes.module.js';
 import { HabitsModule } from './habits/habits.module.js';
 import { HealthController } from './health.controller.js';
 import { InsightsModule } from './insights/insights.module.js';
+import { SupportModule } from './support/support.module.js';
+import { TelegramModule } from './telegram/telegram.module.js';
 
 @Module({
   imports: [
@@ -23,6 +26,9 @@ import { InsightsModule } from './insights/insights.module.js';
     FreezesModule,
     InsightsModule,
     BehaviorModule,
+    ConnectorsModule,
+    SupportModule,
+    TelegramModule,
   ],
   controllers: [HealthController],
   providers: [

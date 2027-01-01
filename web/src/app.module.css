@@ -1,8 +1,20 @@
+/*
+ * Уходящая и новая страницы лежат в одной ячейке, друг на друге. Без clip сдвиг
+ * вбок расширил бы экран телефона, и меню внизу прыгнуло бы.
+ */
+.pages {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  overflow-x: clip;
+}
+
 .page:focus {
   outline: none;
 }
 
 .page {
+  grid-area: 1 / 1;
+  align-self: start;
   width: min(100%, 1120px);
   margin-inline: auto;
   padding: calc(16px + env(safe-area-inset-top)) var(--page-padding)
@@ -33,8 +45,12 @@
   pointer-events: auto;
 }
 
+/* Вкладки одной ширины, чтобы подложка ездила ровно на целое число вкладок. */
 .tabs {
-  display: flex;
+  position: relative;
+  display: grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
   padding: 4px;
   border-radius: 30px;
 }
@@ -56,17 +72,19 @@
   transition: color 0.2s ease;
 }
 
+/* Подпись темнеет, когда подложка до неё уже доехала. */
 .tab[aria-current] {
   color: #0a0a0a;
-}
-
-.tab > :not(.activeTab) {
-  position: relative;
+  transition-delay: 0.08s;
 }
 
 .activeTab {
   position: absolute;
-  inset: 0;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc((100% - 8px) / 3);
+  border-radius: 26px;
   background: var(--brand);
 }
 

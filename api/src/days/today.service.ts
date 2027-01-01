@@ -22,14 +22,34 @@ export class TodayService {
 
   async getToday(user: User): Promise<TodayView> {
     const today = localTime(user.timezone).day;
-    const [habits, archivedHabits, freezes, forecast, missedDays] =
-      await Promise.all([
-        this.habits.loadWithDays(user.id, addDays(today, -HISTORY_DAYS)),
-        this.habits.findArchived(user.id),
-        this.freezes.getBank(user),
-        this.risk.loadForecast(user.id),
-        this.findUnexplainedMisses(user.id, today),
-      ]);
+    const [
+      habits,
+      archivedHabits,
+      freezes,
+      forecast,
+      missedDays,
+      amounts,
+      note,
+    ] = await Promise.all([
+      this.habits.loadWithDays(user.id, addDays(today, -HISTORY_DAYS)),
+      this.habits.findArchived(user.id),
+      this.freezes.getBank(user),
+      this.risk.loadForecast(user.id),
+      this.findUnexplainedMisses(user.id, today),
+      this.database.amount.findMany({
+        where: { habit: { userId: user.id }, date: toDate(today) },
+      }),
+      this.database.dayNote.findUnique({
+        where: { userId_date: { userId: user.id, date: toDate(today) } },
+        select: {
+          mood: true,
+          text: true,
+          liked: true,
+          disliked: true,
+          tomorrow: true,
+        },
+      }),
+    ]);
 
     const frozenDays = freezes.days.map((day) => day.date);
     const tasksToday = habits.filter((habit) =>
@@ -49,10 +69,14 @@ export class TodayService {
         color: habit.color as HabitCard['color'],
         fullGoal: habit.fullGoal,
         minimumGoal: habit.minimumGoal,
+        step: habit.step,
+        metric: habit.metric as HabitCard['metric'],
         weekdays: habit.weekdays,
         isScheduledToday,
         status: entry?.status ?? null,
         completedMinute: entry?.completedMinute ?? null,
+        amount:
+          amounts.find((amount) => amount.habitId === habit.id)?.value ?? 0,
         movedTo: entry?.movedTo ?? null,
         canMoveTo:
           isWaiting && !wasMovedHere
@@ -83,6 +107,7 @@ export class TodayService {
       archivedHabits,
       freezes,
       missedDays,
+      note,
     };
   }
 

@@ -1,0 +1,135 @@
+.content,
+.content form {
+  display: grid;
+  gap: 18px;
+}
+
+.content > p {
+  color: var(--text-muted);
+  text-wrap: pretty;
+}
+
+.content label span,
+.content legend {
+  display: block;
+  margin-bottom: 8px;
+  padding: 0;
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+
+.content textarea {
+  width: 100%;
+  min-height: 48px;
+  max-height: 200px;
+  padding: 11px 16px;
+  border: 1.5px solid rgb(255 255 255 / 0.36);
+  border-radius: 16px;
+  background: rgb(0 0 0 / 0.35);
+  resize: none;
+  field-sizing: content;
+}
+
+.content textarea:focus {
+  border-color: var(--brand);
+  outline: none;
+}
+
+.hours {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 6px;
+}
+
+.hours button {
+  height: 44px;
+  border-radius: 14px;
+  background: var(--surface);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.hours button[aria-pressed='true'] {
+  background: var(--brand);
+  color: #0a0a0a;
+}
+
+.submit {
+  height: 56px;
+  border-radius: 28px;
+  background: var(--text);
+  color: #000;
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+
+.submit:disabled {
+  opacity: 0.5;
+}
+
+.moments {
+  display: grid;
+  gap: 10px;
+  padding: 18px;
+  border-radius: 24px;
+  background: var(--surface);
+}
+
+.moments strong {
+  font: 700 2.25rem/1 var(--font-display);
+}
+
+.chart {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 56px;
+}
+
+.chart i {
+  flex: 1;
+  border-radius: 4px;
+  background: var(--frost);
+}
+
+.axis {
+  display: flex;
+  justify-content: space-between;
+  color: var(--text-muted);
+  font-size: 0.8125rem;
+}
+
+.forget {
+  justify-self: center;
+  min-height: 44px;
+  padding: 0 16px;
+  color: var(--text-muted);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.confirm {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.confirm p {
+  flex: 1;
+}
+
+.confirm button {
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 14px;
+  background: var(--control);
+  font-weight: 600;
+}
+
+.confirm button[data-danger] {
+  background: #ff5d6c;
+  color: #0a0a0a;
+}

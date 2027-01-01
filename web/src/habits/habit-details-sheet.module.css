@@ -92,7 +92,7 @@
   gap: 8px;
 }
 
-.actions > * {
+.actions > :not(details) {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -107,6 +107,6 @@
   transition: scale 0.15s ease-out;
 }
 
-.actions > *:active {
+.actions > :not(details):active {
   scale: 0.98;
 }

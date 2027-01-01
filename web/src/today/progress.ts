@@ -85,8 +85,8 @@ const MANY_HABITS = 6;
  */
 export function useFoldedHabits(habits: HabitCard[]): HabitCard[] {
   const done = habits.filter((habit) => habit.status === 'FULL');
-  const [doneBefore] = useState(() => done.map((habit) => habit.id));
-
-  if (habits.length <= MANY_HABITS) return [];
+  const [doneBefore] = useState(() =>
+    habits.length > MANY_HABITS ? done.map((habit) => habit.id) : [],
+  );
   return done.filter((habit) => doneBefore.includes(habit.id));
 }

@@ -9,6 +9,8 @@ const env = {
   NODE_ENV: 'production',
   PORT: '3100',
   APP_URL: 'http://localhost:3100',
+  BOT_SECRET: 'secret-for-browser-tests-00000000000',
+  SECRET_KEY: 'key-for-browser-tests-00000000000000',
   DATABASE_URL: 'mysql://root@127.0.0.1:33070/tracker',
 };
 const api = join(import.meta.dirname, '../api');

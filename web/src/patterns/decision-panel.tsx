@@ -91,5 +91,5 @@ function describeWeight(
   }
   const amount = formatNumber(Math.abs(Math.round(weight * 10) / 10));
   const effect = weight >= 0 ? 'прибавляет' : 'отнимает';
-  return `Вес решения: ${effect} к остатку дня около ${amount} дела. За три месяца «${next.title}» закрывалось в ${strongest.rateIfDone}% дней с ней и в ${strongest.rateIfSkipped}% без неё.`;
+  return `Вес решения: ${effect} к остатку дня около ${amount} дела. «${next.title}» закрывается в ${strongest.rateIfDone}% дней, когда это сделано, и в ${strongest.rateIfSkipped}%, когда нет.`;
 }

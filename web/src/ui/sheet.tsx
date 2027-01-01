@@ -1,5 +1,10 @@
 import { XIcon } from '@phosphor-icons/react';
-import { motion, type PanInfo, useDragControls } from 'motion/react';
+import {
+  motion,
+  type PanInfo,
+  useDragControls,
+  useReducedMotion,
+} from 'motion/react';
 import { type ReactNode, useRef } from 'react';
 import { smooth } from './motion.ts';
 import styles from './sheet.module.css';
@@ -26,6 +31,13 @@ const slide = {
   exit: { transform: 'translateY(100dvh)' },
 };
 
+/** Для тех, кто просил систему меньше двигаться. */
+const fade = {
+  initial: { opacity: 0 },
+  animate: { opacity: 1 },
+  exit: { opacity: 0 },
+};
+
 /** Окно поверх страницы. Закрывается крестиком, Esc, нажатием мимо и смахиванием вниз. */
 export function Sheet({
   title,
@@ -37,6 +49,7 @@ export function Sheet({
 }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const drag = useDragControls();
+  const isReduced = useReducedMotion();
 
   useModal(dialog);
 
@@ -56,12 +69,16 @@ export function Sheet({
     if (offset.y > CLOSE_DISTANCE || velocity.y > CLOSE_VELOCITY) onClose();
   }
 
-  // Содержимое появляется, когда фон уже почти занял своё место.
-  const contentFade = {
+  const contentMotion = {
+    // Содержимое появляется, когда фон уже почти занял своё место.
     initial: { opacity: growsFrom ? 0 : 1 },
     animate: { opacity: 1, transition: { duration: 0.2, delay: 0.14 } },
     exit: growsFrom && { opacity: 0, transition: { duration: 0.1 } },
+    // А когда догружаются подробности, оно едет вверх вместе с фоном.
+    layout: growsFrom ? ('position' as const) : false,
+    transition: smooth,
   };
+
   return (
     <dialog
       ref={dialog}
@@ -83,7 +100,7 @@ export function Sheet({
       />
       <motion.div
         className={styles.slide}
-        {...(!growsFrom && slide)}
+        {...(!growsFrom && (isReduced ? fade : slide))}
         transition={smooth}
         onAnimationComplete={focusField}
       >
@@ -107,7 +124,7 @@ export function Sheet({
           <motion.header
             className={styles.header}
             onPointerDown={(event) => drag.start(event)}
-            {...contentFade}
+            {...contentMotion}
           >
             <h2 className={styles.title}>{title}</h2>
             <button
@@ -120,7 +137,7 @@ export function Sheet({
               <XIcon size={18} weight="bold" />
             </button>
           </motion.header>
-          <motion.div className={styles.content} {...contentFade}>
+          <motion.div className={styles.content} {...contentMotion}>
             {children}
           </motion.div>
         </motion.section>

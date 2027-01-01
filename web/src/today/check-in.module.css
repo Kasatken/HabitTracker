@@ -24,6 +24,36 @@
   min-height: 44px;
 }
 
+/* В списке кнопки стоят рядом, а очки остаются только для озвучивания. */
+.actions[data-row] {
+  flex: 0 0 54%;
+  flex-direction: row;
+  min-height: 48px;
+}
+
+.actions[data-row] .level {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 0 8px;
+  font-size: 0.8125rem;
+}
+
+.actions[data-row] .level:not([data-done]) {
+  justify-content: center;
+  text-align: center;
+}
+
+.actions[data-row] .level:not([data-done]) .side,
+.actions[data-row] .level:not(:only-child) .side {
+  position: absolute;
+  clip-path: inset(50%);
+}
+
+.actions[data-row] .level:not(:only-child) .label {
+  gap: 4px;
+  margin-inline: auto;
+}
+
 .level,
 .moved {
   display: flex;

@@ -1,5 +1,5 @@
 import type { BehaviorView, HabitCard } from '@contract';
-import { motion, type MotionValue, motionValue } from 'motion/react';
+import { type MotionValue, motionValue } from 'motion/react';
 import {
   type CSSProperties,
   useEffect,
@@ -220,7 +220,7 @@ export function DecisionMap({ map, habits }: Props) {
         )}
       </div>
 
-      <motion.div layout className={styles.footer}>
+      <div className={styles.footer}>
         {selected ? (
           <DecisionPanel
             habit={selected}
@@ -248,7 +248,7 @@ export function DecisionMap({ map, habits }: Props) {
             Сбросить
           </button>
         )}
-      </motion.div>
+      </div>
     </section>
   );
 }

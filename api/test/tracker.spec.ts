@@ -11,9 +11,12 @@ import {
 } from 'vitest';
 import type {
   BehaviorView,
+  BotDay,
+  BotReminder,
   HabitDetails,
   HabitInput,
   InsightsView,
+  TelegramView,
   TodayView,
   WeekRecap,
 } from '../src/contract.js';
@@ -52,6 +55,8 @@ function createHabitInput(changes: Partial<HabitInput> = {}): HabitInput {
     color: 'orange',
     fullGoal: '45 минут',
     minimumGoal: '10 минут',
+    step: null,
+    metric: null,
     weekdays: EVERY_DAY,
     ...changes,
   };
@@ -159,10 +164,14 @@ describe('защита', () => {
       stranger.send('PUT', `/habits/${habitId}/archive`),
       stranger.complete(habitId, '2026-03-02'),
       stranger.send('DELETE', `/habits/${habitId}/entries/2026-03-02`),
+      stranger.send('DELETE', `/habits/${habitId}`),
+      stranger.send('PUT', `/habits/${habitId}/entries/2026-03-02/amount`, {
+        amount: 1,
+      }),
     ]);
 
     expect(responses.map((response) => response.statusCode)).toEqual([
-      404, 404, 404, 404,
+      404, 404, 404, 404, 404, 404,
     ]);
   });
 
@@ -213,16 +222,67 @@ describe('отметки', () => {
     expect((await user.today()).habits[0]?.status).toBeNull();
   });
 
-  it('даёт отметить вчерашний день, но не позавчерашний', async () => {
+  it('даёт исправить последнюю неделю, но не раньше', async () => {
     const user = createUser();
     const id = await user.addHabit();
-    goTo('2026-03-04T09:00');
+    goTo('2026-03-10T09:00');
 
-    const yesterday = await user.complete(id, '2026-03-03');
+    const weekAgo = await user.complete(id, '2026-03-03');
     const earlier = await user.complete(id, '2026-03-02');
+    const tomorrow = await user.complete(id, '2026-03-11');
 
-    expect(yesterday.statusCode).toBe(204);
-    expect(earlier.statusCode).toBe(409);
+    expect(
+      [weekAgo, earlier, tomorrow].map((response) => response.statusCode),
+    ).toEqual([204, 409, 409]);
+
+    await user.send('DELETE', `/habits/${id}/entries/2026-03-03`);
+    const [habit] = (await user.today()).habits;
+    expect(habit?.history[1]).toEqual({ date: '2026-03-03', status: 'MISSED' });
+  });
+
+  it('отметка, дошедшая позже, хранит настоящее время', async () => {
+    const user = createUser();
+    const id = await user.addHabit();
+    goTo('2026-03-02T21:00');
+
+    await user.send('PUT', `/habits/${id}/entries/2026-03-02`, {
+      level: 'FULL',
+      minute: 8 * 60,
+    });
+
+    expect((await user.today()).habits[0]?.completedMinute).toBe(8 * 60);
+  });
+
+  it('счётчик сам засчитывает минимум и полный день', async () => {
+    const user = createUser();
+    const id = await user.addHabit({
+      title: 'Вода',
+      fullGoal: '8 стаканов',
+      minimumGoal: '2 стакана',
+      step: 1,
+    });
+    const setAmount = async (amount: number) => {
+      await user.send('PUT', `/habits/${id}/entries/2026-03-02/amount`, {
+        amount,
+      });
+      const [habit] = (await user.today()).habits;
+      return [habit?.amount, habit?.status];
+    };
+
+    expect(await setAmount(1)).toEqual([1, null]);
+    expect(await setAmount(2)).toEqual([2, 'MINIMUM']);
+    expect(await setAmount(8)).toEqual([8, 'FULL']);
+    expect(await setAmount(1)).toEqual([1, null]);
+  });
+
+  it('не даёт считать цели без чисел', async () => {
+    const user = createUser();
+    const response = await user.send(
+      'POST',
+      '/habits',
+      createHabitInput({ minimumGoal: 'хоть немного', step: 5 }),
+    );
+    expect(response.statusCode).toBe(400);
   });
 
   it('считает день по часовому поясу пользователя', async () => {
@@ -308,6 +368,49 @@ it('архив хранит привычку и отдаёт её обратно
 
   await user.send('DELETE', `/habits/${id}/archive`);
   expect((await user.today()).habits).toHaveLength(1);
+});
+
+it('удаляет навсегда только из архива', async () => {
+  const user = createUser();
+  const id = await user.addHabit();
+  await user.complete(id, '2026-03-02');
+  const remove = () => user.send('DELETE', `/habits/${id}`);
+
+  expect((await remove()).statusCode).toBe(409);
+  await user.send('PUT', `/habits/${id}/archive`);
+  expect((await remove()).statusCode).toBe(204);
+
+  expect((await user.today()).archivedHabits).toHaveLength(0);
+  expect((await remove()).statusCode).toBe(404);
+});
+
+it('хранит одну запись дневника на день', async () => {
+  const user = createUser();
+  const save = (mood: number, text: string) =>
+    user.send('PUT', '/notes/2026-03-02', { mood, text });
+  await user.send('PUT', '/notes/2026-03-02', {
+    mood: 2,
+    text: 'Не выспался',
+    liked: 'Прогулка',
+  });
+  await save(4, 'Разошёлся к вечеру');
+
+  expect((await user.today()).note).toEqual({
+    mood: 4,
+    text: 'Разошёлся к вечеру',
+    liked: 'Прогулка',
+    disliked: '',
+    tomorrow: '',
+  });
+  const insights = (
+    await user.send('GET', '/insights?days=14')
+  ).json<InsightsView>();
+  expect(insights.notes).toMatchObject([
+    { date: '2026-03-02', mood: 4, text: 'Разошёлся к вечеру' },
+  ]);
+
+  await user.send('DELETE', '/notes/2026-03-02');
+  expect((await user.today()).note).toBeNull();
 });
 
 it('время из базы не сдвигается на часовой пояс сервера', async () => {
@@ -460,5 +563,163 @@ describe('аналитика', () => {
       await user.send('GET', `/habits/${sport}`)
     ).json<HabitDetails>();
     expect(details.weekdays[1]).toEqual({ weekday: 2, closeRate: 0 });
+  });
+});
+
+describe('бот', () => {
+  let chatNumber = 100;
+
+  const askAsBot = (
+    method: 'GET' | 'POST' | 'PUT' | 'DELETE',
+    path: string,
+    { body, chatId }: { body?: object; chatId?: string } = {},
+  ) =>
+    app.inject({
+      method,
+      url: `/api${path}`,
+      headers: {
+        'x-bot-secret': 'secret-for-tests-only-0000000000000',
+        ...(chatId && { 'x-telegram-chat': chatId }),
+      },
+      payload: body,
+    });
+
+  const poll = async () =>
+    (
+      await askAsBot('POST', '/bot/reminders', {
+        body: { botName: 'test_bot' },
+      })
+    ).json<BotReminder[]>();
+
+  /** Подключает чат так же, как человек: по ссылке из трекера. */
+  async function linkChat(user: ReturnType<typeof createUser>) {
+    chatNumber += 1;
+    const chatId = String(chatNumber);
+    await poll();
+    const { url } = (await user.send('POST', '/telegram/link')).json<{
+      url: string;
+    }>();
+    const code = new URL(url).searchParams.get('start')!;
+    const link = () =>
+      askAsBot('POST', '/bot/link', { body: { code, chatId } });
+    return { chatId, link };
+  }
+
+  it('подключает чат по одноразовой ссылке', async () => {
+    const user = createUser();
+    const { chatId, link } = await linkChat(user);
+
+    expect((await link()).statusCode).toBe(204);
+    expect((await link()).statusCode).toBe(404);
+    expect((await user.send('GET', '/telegram')).json<TelegramView>()).toEqual({
+      botName: 'test_bot',
+      isLinked: true,
+      isStrict: false,
+    });
+
+    await user.send('DELETE', '/telegram');
+    const day = await askAsBot('GET', '/telegram/day', { chatId });
+    expect(day.statusCode).toBe(401);
+  });
+
+  it('ссылка живёт десять минут', async () => {
+    const { link } = await linkChat(createUser());
+    goTo('2026-03-02T09:11');
+    expect((await link()).statusCode).toBe(404);
+  });
+
+  it('не слушает тех, кто не знает секрета', async () => {
+    const user = createUser();
+    const asUser = await user.send('POST', '/bot/reminders', { botName: 'x' });
+    const wrongSecret = await app.inject({
+      url: '/api/telegram/day',
+      headers: { 'x-bot-secret': 'guess', 'x-telegram-chat': '101' },
+    });
+    expect(asUser.statusCode).toBe(401);
+    expect(wrongSecret.statusCode).toBe(403);
+  });
+
+  it('отмечает привычку от имени хозяина чата', async () => {
+    const user = createUser();
+    const id = await user.addHabit();
+    const { chatId, link } = await linkChat(user);
+    await link();
+
+    await askAsBot('PUT', `/habits/${id}/entries/2026-03-02`, {
+      body: { level: 'MINIMUM' },
+      chatId,
+    });
+    const day = (
+      await askAsBot('GET', '/telegram/day', { chatId })
+    ).json<BotDay>();
+    expect(day).toMatchObject({ closed: 1, total: 1, points: 5 });
+  });
+
+  it('пишет вечером один раз и молчит, когда всё сделано', async () => {
+    const lazy = createUser();
+    const busy = createUser();
+    await lazy.addHabit();
+    const done = await busy.addHabit();
+    const chats = [await linkChat(lazy), await linkChat(busy)];
+    for (const chat of chats) await chat.link();
+    await busy.complete(done, '2026-03-02');
+
+    const mine = async () =>
+      (await poll()).filter(({ chatId }) =>
+        chats.some((chat) => chat.chatId === chatId),
+      );
+    goTo('2026-03-02T15:00');
+    expect(await mine()).toEqual([]);
+    goTo('2026-03-02T20:01');
+    expect(await mine()).toMatchObject([
+      { chatId: chats[0]!.chatId, kind: 'EVENING', hour: 20 },
+    ]);
+    goTo('2026-03-02T21:05');
+    expect((await mine()).map(({ kind }) => kind)).toEqual(['DIARY', 'DIARY']);
+    goTo('2026-03-02T21:35');
+    expect(await mine()).toEqual([]);
+  });
+
+  it('возвращается через час, если попросили', async () => {
+    const user = createUser();
+    const id = await user.addHabit();
+    const { chatId, link } = await linkChat(user);
+    await link();
+    const kinds = async () =>
+      (await poll())
+        .filter((reminder) => reminder.chatId === chatId)
+        .map(({ kind }) => kind);
+
+    goTo('2026-03-02T12:00');
+    await askAsBot('POST', '/telegram/snooze', { chatId });
+    goTo('2026-03-02T12:59');
+    expect(await kinds()).toEqual([]);
+    goTo('2026-03-02T13:00');
+    expect(await kinds()).toEqual(['SNOOZE']);
+    expect(await kinds()).toEqual([]);
+
+    await askAsBot('POST', '/telegram/snooze', { chatId });
+    await user.complete(id, '2026-03-02');
+    goTo('2026-03-02T14:30');
+    expect(await kinds()).toEqual([]);
+
+    goTo('2026-03-02T21:30');
+    const late = await askAsBot('POST', '/telegram/snooze', { chatId });
+    expect(late.statusCode).toBe(409);
+  });
+
+  it('тяжёлый день действует только сегодня', async () => {
+    const user = createUser();
+    await user.addHabit();
+    const { chatId, link } = await linkChat(user);
+    await link();
+    const isHardDay = async () =>
+      (await askAsBot('GET', '/telegram/day', { chatId })).json<BotDay>()
+        .isHardDay;
+
+    await askAsBot('PUT', '/telegram', { body: { isHardDay: true }, chatId });
+    expect(await isHardDay()).toBe(true);
+    goTo('2026-03-03T09:00');
+    expect(await isHardDay()).toBe(false);
   });
 });

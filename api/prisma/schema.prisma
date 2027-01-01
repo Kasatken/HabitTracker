@@ -40,7 +40,16 @@ model User {
   createdAt     DateTime    @default(now())
   habits        Habit[]
   freezeDays    FreezeDay[]
+  notes         DayNote[]
   riskModel     RiskModel?
+  telegram      Telegram?
+  reminders     Reminder[]
+  connections   Connection[]
+  metrics       Metric[]
+  support       Support?
+  messages      SupportMessage[]
+  moments       Moment[]
+  aiUsage       AiUsage[]
 
   @@index([closedThrough])
 }
@@ -53,6 +62,10 @@ model Habit {
   color       String
   fullGoal    String
   minimumGoal String
+  /// Сколько прибавляет одно нажатие. Пусто, если привычку отмечают целиком.
+  step        Int?
+  /// Показатель коннектора, который заполняет счётчик сам, например github.commits.
+  metric      String?  @db.VarChar(40)
   /// Дни недели: 1 — понедельник, 7 — воскресенье.
   weekdays    Json
   startsOn    DateTime  @db.Date
@@ -60,6 +73,7 @@ model Habit {
   createdAt   DateTime  @default(now())
   user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   entries     Entry[]
+  amounts     Amount[]
 
   @@index([userId])
 }
@@ -77,6 +91,149 @@ model Entry {
 
   @@id([habitId, date])
   @@index([date])
+}
+
+/// Сколько сделано за день у привычки со счётчиком. Уровень дня хранит Entry.
+model Amount {
+  habitId String   @db.Char(36)
+  date    DateTime @db.Date
+  value   Int
+  habit   Habit    @relation(fields: [habitId], references: [id], onDelete: Cascade)
+
+  @@id([habitId, date])
+}
+
+/// Настроение дня от 1 (тяжело) до 5 (отлично) и пара слов о нём.
+model DayNote {
+  userId String   @db.Char(36)
+  date   DateTime @db.Date
+  mood   Int      @db.TinyInt
+  text   String   @db.VarChar(2000)
+  /// Три вечерних вопроса: что понравилось, что нет, что завтра иначе.
+  liked    String @default("") @db.VarChar(1000)
+  disliked String @default("") @db.VarChar(1000)
+  tomorrow String @default("") @db.VarChar(1000)
+  user   User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, date])
+}
+
+/// Чат, в котором бот общается с пользователем.
+model Telegram {
+  userId   String    @id @db.Char(36)
+  chatId   String    @unique @db.VarChar(32)
+  isStrict Boolean   @default(false)
+  /// В этот день бот просит только минимум и напоминает один раз.
+  hardDay  DateTime? @db.Date
+  /// На каком вопросе остановился разговор, например diary:1.
+  dialog   String?   @db.VarChar(80)
+  dialogAt DateTime?
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+enum ReminderKind {
+  /// К этому часу привычка обычно уже сделана.
+  USUAL_HOUR
+  EVENING
+  SNOOZE
+  DIARY
+  /// Незадолго до часа, когда обычно тянет.
+  CHECK_IN
+  /// Через десять минут после «Тянет».
+  FOLLOW_UP
+  SUPPORT_WEEK
+}
+
+/// Напоминание бота. По ним же видно, в какие часы писать бесполезно.
+model Reminder {
+  id      String       @id @default(uuid(7)) @db.Char(36)
+  userId  String       @db.Char(36)
+  date    DateTime     @db.Date
+  kind    ReminderKind
+  habitId String?      @db.Char(36)
+  dueAt   DateTime
+  sentAt  DateTime?
+  user    User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, date])
+}
+
+/// Подключённый сервис. Токены лежат зашифрованными.
+model Connection {
+  userId   String    @db.Char(36)
+  source   String    @db.VarChar(32)
+  secret   String    @db.Text
+  /// Почему последняя загрузка не удалась.
+  error    String?   @db.VarChar(300)
+  syncedAt DateTime?
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, source])
+}
+
+/// Сколько сделано за день по данным коннектора.
+model Metric {
+  userId  String   @db.Char(36)
+  date    DateTime @db.Date
+  metric  String   @db.VarChar(40)
+  value   Int
+  details String   @default("") @db.VarChar(300)
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, date, metric])
+}
+
+/// Личное: с чем человек борется. Слова зашифрованы, открыты только часы.
+model Support {
+  userId    String   @id @db.Char(36)
+  profile   String   @db.Text
+  hardHours Json
+  startedAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+/// Переписка с собеседником. Зашифрована и стирается через две недели.
+model SupportMessage {
+  id        String   @id @default(uuid(7)) @db.Char(36)
+  userId    String   @db.Char(36)
+  isUser    Boolean
+  text      String   @db.Text
+  /// Главное из сообщения уже перенесено в заметки о человеке.
+  isNoted   Boolean  @default(false)
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+}
+
+enum MomentKind {
+  CALM
+  URGE
+  LAPSE
+}
+
+model Moment {
+  id      String     @id @default(uuid(7)) @db.Char(36)
+  userId  String     @db.Char(36)
+  kind    MomentKind
+  date    DateTime   @db.Date
+  minute  Int        @db.SmallInt
+  /// Зашифрованные ответы после срыва.
+  answers String?    @db.Text
+  user    User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, date])
+}
+
+/// Расход на собеседника: по нему работают дневной и месячный пределы.
+model AiUsage {
+  userId  String   @db.Char(36)
+  date    DateTime @db.Date
+  replies Int      @default(0)
+  cost    Float    @default(0)
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, date])
 }
 
 /// Один день паузы стоит один жетон.

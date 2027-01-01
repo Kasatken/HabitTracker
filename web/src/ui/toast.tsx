@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'motion/react';
-import { useEffect } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import { smooth } from './motion.ts';
 import { createStore } from './store.ts';
 import styles from './toast.module.css';
@@ -16,6 +16,14 @@ export const showToast = store.set;
 
 export function ToastArea() {
   const toast = store.use();
+  const area = useRef<HTMLDivElement>(null);
+
+  // Поверх открытого окна виден только тот popover, который показали после него.
+  useLayoutEffect(() => {
+    if (!toast) return;
+    area.current?.hidePopover();
+    area.current?.showPopover();
+  }, [toast]);
 
   useEffect(() => {
     if (!toast) return;
@@ -24,7 +32,7 @@ export function ToastArea() {
   }, [toast]);
 
   return (
-    <div className={styles.area} role="status">
+    <div ref={area} popover="manual" className={styles.area} role="status">
       <AnimatePresence mode="popLayout">
         {toast && (
           <motion.div

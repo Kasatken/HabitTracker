@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
-import { addDays, daysBetween, localTime } from '../calendar.js';
+import { addDays, daysBetween, localTime, toDate, toDay } from '../calendar.js';
 import type { BehaviorView, Day, ForecastDay } from '../contract.js';
+import { DatabaseService } from '../database.service.js';
 import { FreezesService } from '../freezes/freezes.service.js';
 import type { User } from '../generated/prisma/client.js';
 import { HabitsService, type HabitWithDays } from '../habits/habits.service.js';
@@ -22,6 +23,7 @@ const FORECAST_DAYS = 7;
 @Injectable()
 export class BehaviorService {
   constructor(
+    private readonly database: DatabaseService,
     private readonly habits: HabitsService,
     private readonly freezes: FreezesService,
     private readonly risk: RiskService,
@@ -37,11 +39,15 @@ export class BehaviorService {
       days: habit.days.filter((day) => !breakDays.has(day.date)),
     }));
     const pairs = countPairs(activeHabits);
-    const [freezes, forecast] = await Promise.all([
+    const [freezes, forecast, notes] = await Promise.all([
       this.freezes.getBank(user),
       this.risk.loadForecast(user.id),
+      this.database.dayNote.findMany({
+        where: { userId: user.id, date: { gte: toDate(firstDay) } },
+      }),
     ]);
 
+    const moods = new Map(notes.map(({ date, mood }) => [toDay(date), mood]));
     const histories = habits.map((habit) => habit.days);
     const pausedDays = freezes.days.map((day) => day.date);
     const week = forecast && forecastWeek(today, habits, pausedDays, forecast);
@@ -60,7 +66,7 @@ export class BehaviorService {
       },
       forecast: week,
       factors: forecast ? explainRisk(forecast.weights, histories) : [],
-      patterns: findPatterns(activeHabits, pairs),
+      patterns: findPatterns(activeHabits, pairs, moods),
       map: { nodes, edges: buildEdges(pairs, nodes) },
     };
   }

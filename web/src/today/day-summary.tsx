@@ -1,11 +1,16 @@
 import type { TodayView } from '@contract';
-import { SnowflakeIcon } from '@phosphor-icons/react';
+import {
+  RowsIcon,
+  SnowflakeIcon,
+  SquaresFourIcon,
+} from '@phosphor-icons/react';
 import { type Ref, useRef } from 'react';
 import { Link } from 'react-router';
 import { useUnfreeze } from '../api/queries.ts';
 import { formatDay, plural, pluralWord } from '../ui/dates.ts';
 import { DayMascot } from '../ui/day-mascot.tsx';
 import { RollingNumber } from '../ui/rolling-number.tsx';
+import { createSavedValue } from '../ui/saved-value.ts';
 import styles from './day-summary.module.css';
 import { playIntro } from '../splash/intro.ts';
 import { PetSpeech } from './pet-speech.tsx';
@@ -13,6 +18,9 @@ import type { Progress } from './progress.ts';
 import { shortcutsSetting } from './use-shortcuts.ts';
 
 const POKE_WINDOW_MS = 1200;
+
+/** «list» — привычки строками, иначе карточками с календарём. */
+export const viewSetting = createSavedValue('today-view');
 
 interface Props {
   /** Блок с лицом: по нему видно, ушло ли оно за край экрана. */
@@ -57,6 +65,7 @@ export function DaySummary({
     <section className={styles.summary}>
       <header className={styles.header}>
         <h1>{date}</h1>
+        <ViewSwitch />
         <Link
           to="/freeze"
           className={styles.freezes}
@@ -110,6 +119,21 @@ export function DaySummary({
       </div>
       <ShortcutHint />
     </section>
+  );
+}
+
+function ViewSwitch() {
+  const isList = viewSetting.use() === 'list';
+  const Icon = isList ? SquaresFourIcon : RowsIcon;
+  return (
+    <button
+      type="button"
+      className={styles.view}
+      aria-label={isList ? 'Показать карточками' : 'Показать списком'}
+      onClick={() => viewSetting.set(isList ? 'cards' : 'list')}
+    >
+      <Icon size={22} weight="bold" />
+    </button>
   );
 }
 

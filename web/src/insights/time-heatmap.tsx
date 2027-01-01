@@ -1,5 +1,6 @@
 import type { TimeProfile } from '@contract';
-import { WEEKDAYS } from '../ui/dates.ts';
+import { type PointerEvent, useState } from 'react';
+import { plural, WEEKDAYS } from '../ui/dates.ts';
 import { ChartCard } from './chart-card.tsx';
 import styles from './time-heatmap.module.css';
 
@@ -14,10 +15,23 @@ export function hasTime({ usualHour }: TimeProfile): boolean {
 /** Когда привычки получаются: чем ярче клетка, тем чаще их закрывали в это время. */
 export function TimeHeatmap({ time }: { time: TimeProfile }) {
   const max = Math.max(...time.heatmap.flat());
+  const [reading, setReading] = useState<string | null>(null);
+
+  /** Под наведением или пальцем подписи часов сменяет точное число. */
+  function readCell(event: PointerEvent) {
+    const cell = document.elementFromPoint(event.clientX, event.clientY);
+    const text = cell instanceof HTMLElement ? cell.dataset.reading : undefined;
+    if (text) setReading(text);
+  }
 
   return (
     <ChartCard title="Время дня" summary={summarize(time)}>
-      <div className={styles.heatmap}>
+      <div
+        className={styles.heatmap}
+        onPointerDown={readCell}
+        onPointerMove={readCell}
+        onPointerLeave={() => setReading(null)}
+      >
         {time.heatmap.map((row, weekday) => (
           <div key={WEEKDAYS[weekday]} className={styles.row}>
             <span>{WEEKDAYS[weekday]}</span>
@@ -26,7 +40,7 @@ export function TimeHeatmap({ time }: { time: TimeProfile }) {
               return (
                 <i
                   key={hour}
-                  title={`${WEEKDAYS[weekday]}, ${hour}:00–${hour + HOURS_PER_BLOCK}:00: ${count}`}
+                  data-reading={`${WEEKDAYS[weekday]}, ${hour}:00–${hour + HOURS_PER_BLOCK}:00: ${plural(count, 'отметка', 'отметки', 'отметок')}`}
                   style={{
                     opacity: count === 0 ? 0.09 : 0.3 + (count / max) * 0.7,
                   }}
@@ -36,9 +50,11 @@ export function TimeHeatmap({ time }: { time: TimeProfile }) {
           </div>
         ))}
         <div className={styles.hours} aria-hidden>
-          {HOUR_LABELS.map((hour) => (
-            <span key={hour}>{hour}:00</span>
-          ))}
+          {reading ? (
+            <strong>{reading}</strong>
+          ) : (
+            HOUR_LABELS.map((hour) => <span key={hour}>{hour}:00</span>)
+          )}
         </div>
       </div>
     </ChartCard>

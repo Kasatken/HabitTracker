@@ -1,7 +1,9 @@
 import type { HabitInput } from '@contract';
+import { isCountable, readAmount } from '@goals';
+import { describeMetric, METRIC_IDS, METRICS, type MetricId } from '@metrics';
 import { CaretDownIcon } from '@phosphor-icons/react';
 import { type FormEvent, useState } from 'react';
-import { useSaveHabit } from '../api/queries.ts';
+import { useSaveHabit, useWork } from '../api/queries.ts';
 import { WEEKDAYS } from '../ui/dates.ts';
 import { Sheet } from '../ui/sheet.tsx';
 import styles from './habit-form-sheet.module.css';
@@ -13,7 +15,11 @@ interface Props {
   habitId?: string;
   initial?: HabitInput;
   onClose: () => void;
+  /** Вызывается вместо onClose, когда создана новая привычка. */
+  onCreated?: (habitId: string) => void;
 }
+
+const WORK_DAYS = 14;
 
 const EMPTY_HABIT: HabitInput = {
   title: '',
@@ -21,6 +27,8 @@ const EMPTY_HABIT: HabitInput = {
   color: 'green',
   fullGoal: '',
   minimumGoal: '',
+  step: null,
+  metric: null,
   weekdays: [1, 2, 3, 4, 5, 6, 7],
 };
 
@@ -28,9 +36,11 @@ export function HabitFormSheet({
   habitId,
   initial = EMPTY_HABIT,
   onClose,
+  onCreated,
 }: Props) {
   const [habit, setHabit] = useState(initial);
   const save = useSaveHabit();
+  const isCounted = habit.step !== null && isCountable(habit);
   const heading = habitId ? 'Изменить привычку' : 'Новая привычка';
 
   function change(part: Partial<HabitInput>) {
@@ -51,12 +61,26 @@ export function HabitFormSheet({
   function submit(event: FormEvent) {
     event.preventDefault();
     const { title, icon, color, fullGoal, minimumGoal, weekdays } = habit;
+    const step = isCounted ? habit.step : null;
+    const metric = isCounted ? habit.metric : null;
     save.mutate(
       {
         id: habitId,
-        input: { title, icon, color, fullGoal, minimumGoal, weekdays },
+        input: {
+          title,
+          icon,
+          color,
+          fullGoal,
+          minimumGoal,
+          step,
+          metric,
+          weekdays,
+        },
       },
-      { onSuccess: onClose },
+      {
+        onSuccess: ({ id }) =>
+          habitId || !onCreated ? onClose() : onCreated(id),
+      },
     );
   }
 
@@ -106,29 +130,72 @@ export function HabitFormSheet({
           Минимум нужен для трудных дней: он тоже закрывает день.
         </p>
 
-        {/* У новой привычки всё уже настроено, менять это необязательно. */}
+        {isCountable(habit) && (
+          <div className={styles.counting}>
+            <label>
+              <input
+                type="checkbox"
+                role="switch"
+                aria-checked={isCounted}
+                checked={isCounted}
+                onChange={(event) =>
+                  change({
+                    step: event.target.checked ? suggestStep(habit) : null,
+                  })
+                }
+              />
+              <span>Считать понемногу</span>
+            </label>
+            {isCounted && (
+              <label>
+                <span>по</span>
+                <input
+                  type="number"
+                  inputMode="numeric"
+                  aria-label="Сколько прибавлять за раз"
+                  required
+                  min={1}
+                  max={10_000}
+                  value={habit.step || ''}
+                  onChange={(event) =>
+                    change({ step: Number(event.target.value) })
+                  }
+                />
+              </label>
+            )}
+          </div>
+        )}
+
+        {isCounted && (
+          <MetricField
+            value={habit.metric}
+            onChange={(metric) => change({ metric })}
+          />
+        )}
+
+        <fieldset>
+          <legend>Дни недели</legend>
+          <div className={styles.weekdays}>
+            {WEEKDAYS.map((name, index) => (
+              <button
+                key={name}
+                type="button"
+                aria-pressed={habit.weekdays.includes(index + 1)}
+                onClick={() => toggleWeekday(index + 1)}
+              >
+                {name}
+              </button>
+            ))}
+          </div>
+        </fieldset>
+
+        {/* У новой привычки вид уже выбран, менять его необязательно. */}
         <details className={styles.extra} open={Boolean(habitId)}>
           <summary>
             <HabitIcon name={habit.icon} size={22} />
-            <span>{describeWeekdays(habit.weekdays)}, цвет и значок</span>
+            <span>Цвет и значок</span>
             <CaretDownIcon size={18} weight="bold" aria-hidden />
           </summary>
-          <fieldset>
-            <legend>Дни недели</legend>
-            <div className={styles.weekdays}>
-              {WEEKDAYS.map((name, index) => (
-                <button
-                  key={name}
-                  type="button"
-                  aria-pressed={habit.weekdays.includes(index + 1)}
-                  onClick={() => toggleWeekday(index + 1)}
-                >
-                  {name}
-                </button>
-              ))}
-            </div>
-          </fieldset>
-
           <fieldset>
             <legend>Цвет</legend>
             <div className={styles.colors}>
@@ -183,12 +250,48 @@ export function HabitFormSheet({
   );
 }
 
-function describeWeekdays(weekdays: number[]): string {
-  if (weekdays.length === 7) return 'Каждый день';
-  return weekdays
-    .toSorted((a, b) => a - b)
-    .map((weekday) => WEEKDAYS[weekday - 1])
-    .join(', ');
+/** Счётчик может заполняться сам, если подключён подходящий сервис. */
+function MetricField({
+  value,
+  onChange,
+}: {
+  value: MetricId | null;
+  onChange: (metric: MetricId | null) => void;
+}) {
+  const { data: work } = useWork(WORK_DAYS);
+  const connected = (work?.connectors ?? [])
+    .filter((connector) => connector.isConnected)
+    .map(({ source }) => source);
+  const options = METRIC_IDS.filter(
+    (id) => id === value || connected.includes(METRICS[id].source),
+  );
+  if (options.length === 0) return null;
+  return (
+    <label className={styles.field}>
+      <span>Заполнять само</span>
+      <select
+        value={value ?? ''}
+        onChange={(event) =>
+          onChange((event.target.value || null) as MetricId | null)
+        }
+      >
+        <option value="">Нет, отмечаю вручную</option>
+        {options.map((id) => (
+          <option key={id} value={id}>
+            {describeMetric(id)}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
+/** Круглое число, с которым до полной цели около десяти нажатий. */
+function suggestStep({ fullGoal }: HabitInput): number {
+  const rough = (readAmount(fullGoal) ?? 1) / 10;
+  const power = 10 ** Math.floor(Math.log10(rough));
+  const round = [1, 2, 5, 10].find((digit) => digit * power >= rough) ?? 10;
+  return Math.max(1, Math.round(round * power));
 }
 
 /** Обязательное поле с понятной подсказкой вместо стандартной браузерной. */

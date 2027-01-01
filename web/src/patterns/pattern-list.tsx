@@ -33,6 +33,7 @@ const COLORS: Record<Pattern['kind'], HabitCard['color'] | null> = {
   EARLY_START: 'blue',
   WEAK_WEEKDAY: 'pink',
   DOMINO: 'violet',
+  LOW_MOOD: 'silver',
 };
 
 /** Находки: что бывает в одной ситуации и что в остальных. На телефоне листаются вбок. */
@@ -91,7 +92,7 @@ function describe(pattern: Pattern, habits: HabitCard[]): Story {
   switch (pattern.kind) {
     case 'CHAIN':
       return {
-        title: `«${titleOf(pattern.habitId)}» тянет за собой «${titleOf(pattern.relatedId)}»`,
+        title: `Где «${titleOf(pattern.habitId)}», там и «${titleOf(pattern.relatedId)}»`,
         advice: 'Не откладывай первую: вместе с ней чаще закрывается вторая.',
         labels: ['когда первая сделана', 'когда пропущена'],
       };
@@ -125,6 +126,12 @@ function describe(pattern: Pattern, habits: HabitCard[]): Story {
         advice:
           'После пропуска ставь себе только минимум: он разрывает цепочку.',
         labels: ['после пропуска', 'после отметки'],
+      };
+    case 'LOW_MOOD':
+      return {
+        title: 'Тяжёлые дни и срывы ходят рядом',
+        advice: 'Отметил «Тяжело» или «Без сил»? Сразу переходи на минимум.',
+        labels: ['в тяжёлые дни', 'в остальные'],
       };
   }
 }

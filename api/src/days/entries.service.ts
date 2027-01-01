@@ -1,15 +1,25 @@
 import { ConflictException, Injectable } from '@nestjs/common';
 import { addDays, localTime, toDate, toDay } from '../calendar.js';
-import type { CompletionLevel, Day, MissReason } from '../contract.js';
+import type {
+  AmountInput,
+  CompleteInput,
+  CompletionLevel,
+  Day,
+  MissReason,
+} from '../contract.js';
 import {
   type Database,
   DatabaseService,
   lockUser,
 } from '../database.service.js';
-import type { User } from '../generated/prisma/client.js';
+import type { Habit, User } from '../generated/prisma/client.js';
+import { levelOf } from '../goals.js';
 import { HabitsService } from '../habits/habits.service.js';
 import { isClosed } from '../habits/progress.js';
 import { findFreeDay, isScheduledOn } from '../habits/schedule.js';
+
+/** Сколько прошедших дней ещё можно исправить. */
+const EDITABLE_DAYS = 7;
 
 @Injectable()
 export class EntriesService {
@@ -18,71 +28,114 @@ export class EntriesService {
     private readonly habits: HabitsService,
   ) {}
 
-  /** Отметить можно сегодняшний день или вчерашний, если забыли. */
+  /** Отметить можно сегодняшний день или любой за последнюю неделю. */
   complete(
     user: User,
     habitId: string,
     date: Day,
-    level: CompletionLevel,
+    { level, minute }: CompleteInput,
   ): Promise<void> {
-    return this.change(user, habitId, async (database) => {
-      const now = localTime(user.timezone);
-      const isToday = date === now.day;
-      if (!isToday && date !== addDays(now.day, -1)) {
-        throw new ConflictException('Отметить можно только сегодня или вчера');
-      }
-
-      const { entry: previous } = await this.findPlanned(
-        user,
-        habitId,
-        date,
-        database,
-      );
-      const entry = {
-        status: level,
-        // Время вчерашней отметки неизвестно, поэтому в статистику часов она не идёт.
-        completedMinute: isClosed(previous?.status)
-          ? previous.completedMinute
-          : isToday
-            ? now.minute
-            : null,
-        movedTo: null,
-        missReason: null,
-      };
-      await database.entry.upsert({
-        where: { habitId_date: { habitId, date: toDate(date) } },
-        create: { habitId, date: toDate(date), ...entry },
-        update: entry,
-      });
-    });
+    return this.change(user, habitId, (database) =>
+      this.mark(user, habitId, date, level, minute, database),
+    );
   }
 
   /** Снимает отметку или отменяет перенос. */
   undo(user: User, habitId: string, date: Day): Promise<void> {
     return this.change(user, habitId, async (database) => {
-      const today = localTime(user.timezone).day;
-      if (date === today) {
-        await database.entry.deleteMany({
-          where: { habitId, date: toDate(date) },
-        });
-      } else if (date === addDays(today, -1)) {
-        const wasFrozen = await database.freezeDay.count({
-          where: { userId: user.id, date: toDate(date) },
-        });
-        await database.entry.updateMany({
-          where: {
-            habitId,
-            date: toDate(date),
-            status: { in: ['FULL', 'MINIMUM'] },
-          },
-          data: {
-            status: wasFrozen ? 'FROZEN' : 'MISSED',
-            completedMinute: null,
-          },
-        });
-      } else {
-        throw new ConflictException('Изменить можно только сегодня или вчера');
+      await database.amount.deleteMany({
+        where: { habitId, date: toDate(date) },
+      });
+      await this.unmark(user, habitId, date, database);
+    });
+  }
+
+  /** Записывает, сколько сделано за день. Минимум и полный день засчитываются сами. */
+  setAmount(
+    user: User,
+    habitId: string,
+    date: Day,
+    { amount, minute }: AmountInput,
+  ): Promise<void> {
+    return this.change(user, habitId, async (database, habit) => {
+      if (habit.step === null) {
+        throw new ConflictException('У этой привычки нет счётчика');
       }
+      const level = levelOf(amount, habit);
+      if (level) await this.mark(user, habitId, date, level, minute, database);
+      else await this.unmark(user, habitId, date, database);
+
+      const key = { habitId, date: toDate(date) };
+      await database.amount.upsert({
+        where: { habitId_date: key },
+        create: { ...key, value: amount },
+        update: { value: amount },
+      });
+    });
+  }
+
+  private async mark(
+    user: User,
+    habitId: string,
+    date: Day,
+    level: CompletionLevel,
+    minute: number | undefined,
+    database: Database,
+  ): Promise<void> {
+    const now = localTime(user.timezone);
+    assertEditable(date, now.day);
+    const { entry: previous } = await this.findPlanned(
+      user,
+      habitId,
+      date,
+      database,
+    );
+    // Время прошлых дней неизвестно, поэтому в статистику часов они не идут.
+    const markedAt = minute ?? (date === now.day ? now.minute : null);
+    const entry = {
+      status: level,
+      completedMinute: isClosed(previous?.status)
+        ? previous.completedMinute
+        : markedAt,
+      movedTo: null,
+      missReason: null,
+    };
+    await database.entry.upsert({
+      where: { habitId_date: { habitId, date: toDate(date) } },
+      create: { habitId, date: toDate(date), ...entry },
+      update: entry,
+    });
+  }
+
+  /** Сегодняшний день снова ждёт отметки, а прошедший становится пропуском или паузой. */
+  private async unmark(
+    user: User,
+    habitId: string,
+    date: Day,
+    database: Database,
+  ): Promise<void> {
+    const today = localTime(user.timezone).day;
+    assertEditable(date, today);
+    if (date === today) {
+      await database.entry.deleteMany({
+        where: { habitId, date: toDate(date) },
+      });
+      return;
+    }
+
+    const wasFrozen = await database.freezeDay.count({
+      where: { userId: user.id, date: toDate(date) },
+    });
+    await database.entry.updateMany({
+      where: {
+        habitId,
+        date: toDate(date),
+        status: { in: ['FULL', 'MINIMUM'] },
+      },
+      data: {
+        status: wasFrozen ? 'FROZEN' : 'MISSED',
+        completedMinute: null,
+      },
     });
   }
 
@@ -160,12 +213,20 @@ export class EntriesService {
   private async change(
     user: User,
     habitId: string,
-    action: (database: Database) => Promise<void>,
+    action: (database: Database, habit: Habit) => Promise<void>,
   ): Promise<void> {
     await this.database.$transaction(async (transaction) => {
       await lockUser(transaction, user.id);
-      await this.habits.findOwned(user, habitId, transaction);
-      await action(transaction);
+      const habit = await this.habits.findOwned(user, habitId, transaction);
+      await action(transaction, habit);
     });
+  }
+}
+
+export function assertEditable(date: Day, today: Day): void {
+  if (date > today || date < addDays(today, -EDITABLE_DAYS)) {
+    throw new ConflictException(
+      'Изменить можно только сегодня и последние семь дней',
+    );
   }
 }

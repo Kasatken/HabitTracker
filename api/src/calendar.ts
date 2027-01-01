@@ -37,3 +37,28 @@ export function daysBetween(first: Day, last: Day): Day[] {
   for (let day = first; day <= last; day = addDays(day, 1)) days.push(day);
   return days;
 }
+
+/** Начало и конец дня пользователя в мировом времени: их просят чужие сервисы. */
+export function boundsOf(
+  day: Day,
+  timezone: string,
+): { start: Date; end: Date } {
+  return {
+    start: startOf(day, timezone),
+    end: startOf(addDays(day, 1), timezone),
+  };
+}
+
+function startOf(day: Day, timezone: string): Date {
+  const midnight = toDate(day).getTime();
+  // Смещение зависит от самого момента, поэтому уточняем его второй раз.
+  const guess = midnight - offsetAt(midnight, timezone);
+  return new Date(midnight - offsetAt(guess, timezone));
+}
+
+function offsetAt(time: number, timezone: string): number {
+  const local = new Date(time).toLocaleString('sv-SE', { timeZone: timezone });
+  return (
+    Date.parse(`${local.replace(' ', 'T')}Z`) - Math.floor(time / 1000) * 1000
+  );
+}

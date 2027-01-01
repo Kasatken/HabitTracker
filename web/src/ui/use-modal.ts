@@ -8,10 +8,8 @@ export function useModal(dialog: RefObject<HTMLDialogElement | null>) {
     element?.showModal();
     // Без этого браузер выделил бы крестик.
     element?.focus({ preventScroll: true });
-    document.documentElement.style.overflow = 'hidden';
 
     return () => {
-      document.documentElement.style.overflow = '';
       // Кнопка, открывшая окно, могла исчезнуть: тогда фокус получает страница.
       const target = previousFocus?.isConnected
         ? previousFocus

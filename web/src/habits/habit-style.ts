@@ -62,6 +62,8 @@ export const HABIT_TEMPLATES: HabitInput[] = [
     color: 'orange',
     fullGoal: '45 минут',
     minimumGoal: '1 задача',
+    step: null,
+    metric: null,
     weekdays: EVERY_DAY,
   },
   {
@@ -70,6 +72,18 @@ export const HABIT_TEMPLATES: HabitInput[] = [
     color: 'violet',
     fullGoal: '20 страниц',
     minimumGoal: '2 страницы',
+    step: null,
+    metric: null,
+    weekdays: EVERY_DAY,
+  },
+  {
+    title: 'Вода',
+    icon: 'water',
+    color: 'lime',
+    fullGoal: '8 стаканов',
+    minimumGoal: '2 стакана',
+    step: 1,
+    metric: null,
     weekdays: EVERY_DAY,
   },
   {
@@ -78,6 +92,8 @@ export const HABIT_TEMPLATES: HabitInput[] = [
     color: 'pink',
     fullGoal: '1 час',
     minimumGoal: '10 минут',
+    step: null,
+    metric: null,
     weekdays: [1, 3, 5],
   },
   {
@@ -86,6 +102,8 @@ export const HABIT_TEMPLATES: HabitInput[] = [
     color: 'green',
     fullGoal: '8000 шагов',
     minimumGoal: '15 минут',
+    step: null,
+    metric: null,
     weekdays: EVERY_DAY,
   },
   {
@@ -94,6 +112,8 @@ export const HABIT_TEMPLATES: HabitInput[] = [
     color: 'blue',
     fullGoal: '30 минут',
     minimumGoal: '5 слов',
+    step: null,
+    metric: null,
     weekdays: EVERY_DAY,
   },
   {
@@ -102,6 +122,8 @@ export const HABIT_TEMPLATES: HabitInput[] = [
     color: 'yellow',
     fullGoal: 'В кровати в 23:00',
     minimumGoal: 'До 00:30',
+    step: null,
+    metric: null,
     weekdays: EVERY_DAY,
   },
 ];

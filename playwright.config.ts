@@ -9,7 +9,12 @@ export default defineConfig({
     url: 'http://localhost:3100/api/health',
     gracefulShutdown: { signal: 'SIGTERM', timeout: 5000 },
   },
-  use: { baseURL: 'http://localhost:3100', timezoneId: 'Europe/Moscow' },
+  use: {
+    baseURL: 'http://localhost:3100',
+    timezoneId: 'Europe/Moscow',
+    // Включён только в сценарии про работу без сети, остальным он помешал бы.
+    serviceWorkers: 'block',
+  },
   projects: [
     { name: 'телефон', use: devices['Pixel 7'] },
     { name: 'компьютер', use: devices['Desktop Chrome'] },

@@ -1,14 +1,21 @@
 import type { TodayView } from '@contract';
 import { AnimatePresence, motion, useInView } from 'motion/react';
-import { type CSSProperties, useRef } from 'react';
+import { type CSSProperties, useRef, useState } from 'react';
 import { Link } from 'react-router';
-import { useToday } from '../api/queries.ts';
-import { NewRecap } from '../recap/recap-banner.tsx';
+import {
+  useBehavior,
+  useTelegram,
+  useToday,
+  useWeekRecap,
+} from '../api/queries.ts';
+import { RecapBanner, useNewRecap } from '../recap/recap-banner.tsx';
 import { plural } from '../ui/dates.ts';
-import { smooth } from '../ui/motion.ts';
+import { unfold } from '../ui/motion.ts';
 import { FACES } from '../ui/shapes.ts';
 import { StatusScreen } from '../ui/status-screen.tsx';
-import { DaySummary } from './day-summary.tsx';
+import { DayWork } from '../work/day-work.tsx';
+import { DayNote } from './day-note.tsx';
+import { DaySummary, viewSetting } from './day-summary.tsx';
 import { FirstHabit } from './first-habit.tsx';
 import { HabitCard } from './habit-card.tsx';
 import { MiniSummary } from './mini-summary.tsx';
@@ -20,26 +27,23 @@ import {
   useFoldedHabits,
 } from './progress.ts';
 import styles from './today-page.module.css';
-import { TodayOverlays } from './today-overlays.tsx';
 import { useShortcuts } from './use-shortcuts.ts';
 import { WelcomeBack } from './welcome-back.tsx';
 
 export function TodayPage() {
   const { data: today, error, refetch } = useToday();
+  // Запрашиваем сразу, чтобы итоги и реплика питомца не появлялись с опозданием.
+  useWeekRecap();
+  useBehavior();
+
   if (!today)
     return <StatusScreen error={error} onRetry={() => void refetch()} />;
 
+  if (today.habits.length > 0) return <HabitBoard today={today} />;
   return (
     <>
-      {today.habits.length === 0 ? (
-        <>
-          <FirstHabit />
-          <ArchiveLink count={today.archivedHabits.length} />
-        </>
-      ) : (
-        <HabitBoard today={today} />
-      )}
-      <TodayOverlays today={today} />
+      <FirstHabit />
+      <MoreLinks archived={today.archivedHabits.length} />
     </>
   );
 }
@@ -49,11 +53,21 @@ function HabitBoard({ today }: { today: TodayView }) {
   const scheduled = today.habits.filter((habit) => habit.isScheduledToday);
   const others = today.habits.filter((habit) => !habit.isScheduledToday);
   const hasQuestion = today.missedDays.length > 0;
+  const newRecap = useNewRecap();
   const progress = useArrivingProgress(readProgress(today, isPaused));
   const mascot = useRef<HTMLDivElement>(null);
   const isMascotVisible = useInView(mascot, { initial: true });
   const isReturning = isAfterBreak(today);
   const folded = useFoldedHabits(scheduled);
+  const isList = viewSetting.use() === 'list';
+  const [view, setView] = useState({ isList, isSwitched: false });
+  if (view.isList !== isList) setView({ isList, isSwitched: true });
+  // С новым ключом карточки собираются заново: иначе текст растягивался бы вместе с ними.
+  const grid = {
+    className: styles.grid,
+    'data-list': isList || undefined,
+    'data-switched': view.isSwitched || undefined,
+  };
   const ordered = [
     ...scheduled.filter((habit) => !folded.includes(habit)),
     ...folded,
@@ -79,26 +93,21 @@ function HabitBoard({ today }: { today: TodayView }) {
         isReturning={isReturning}
       />
       <div className={styles.habits}>
+        {/* Над карточками всегда не больше одного сообщения. */}
+        {isReturning && <WelcomeBack hasStarted={progress.closed > 0} />}
         <AnimatePresence initial={false}>
-          {hasQuestion && !isReturning && (
-            <motion.div
-              key="missed"
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: 'auto' }}
-              exit={{ opacity: 0, height: 0 }}
-              transition={smooth}
-            >
+          {!isReturning && hasQuestion && (
+            <motion.div key="missed" {...unfold}>
               <MissedCard misses={today.missedDays} />
             </motion.div>
           )}
+          {!isReturning && !hasQuestion && newRecap && (
+            <motion.div key="recap" {...unfold}>
+              <RecapBanner recap={newRecap} to="/recap" />
+            </motion.div>
+          )}
         </AnimatePresence>
-        {/* Над карточками всегда не больше одного сообщения. */}
-        {isReturning ? (
-          <WelcomeBack hasStarted={progress.closed > 0} />
-        ) : (
-          !hasQuestion && <NewRecap />
-        )}
-        <div className={styles.grid}>
+        <div key={String(isList)} {...grid}>
           <AnimatePresence initial={false} mode="popLayout">
             {ordered.map((habit) => (
               <HabitCard
@@ -109,6 +118,7 @@ function HabitBoard({ today }: { today: TodayView }) {
                 isPaused={isPaused}
                 isReturning={isReturning}
                 isFolded={folded.includes(habit)}
+                isRow={isList}
               />
             ))}
           </AnimatePresence>
@@ -116,28 +126,45 @@ function HabitBoard({ today }: { today: TodayView }) {
         {others.length > 0 && (
           <section>
             <h2 className={styles.subtitle}>В другие дни</h2>
-            <div className={styles.grid}>
+            <div key={String(isList)} {...grid}>
               {others.map((habit) => (
                 <HabitCard
                   key={habit.id}
                   habit={habit}
                   date={today.date}
                   isPaused={isPaused}
+                  isRow={isList}
                 />
               ))}
             </div>
           </section>
         )}
-        <ArchiveLink count={today.archivedHabits.length} />
+        <DayWork />
+        <DayNote date={today.date} note={today.note} />
+        <MoreLinks archived={today.archivedHabits.length} />
       </div>
     </div>
+  );
+}
+
+/** То, что нужно редко, лежит внизу одной строкой. */
+function MoreLinks({ archived }: { archived: number }) {
+  const { data: telegram } = useTelegram();
+  return (
+    <nav className={styles.more} aria-label="Ещё">
+      <Link to="/connectors">Коннекторы</Link>
+      {/* Без запущенного бота подключать нечего. */}
+      {telegram?.botName && <Link to="/telegram">Telegram-бот</Link>}
+      <Link to="/support">Личное</Link>
+      <ArchiveLink count={archived} />
+    </nav>
   );
 }
 
 function ArchiveLink({ count }: { count: number }) {
   if (count === 0) return null;
   return (
-    <Link to="/archive" className={styles.archive}>
+    <Link to="/archive">
       Архив: {plural(count, 'привычка', 'привычки', 'привычек')}
     </Link>
   );

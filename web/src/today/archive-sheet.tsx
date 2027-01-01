@@ -1,6 +1,8 @@
 import type { ArchivedHabit } from '@contract';
+import { TrashIcon } from '@phosphor-icons/react';
 import { AnimatePresence, motion } from 'motion/react';
-import { useRestore } from '../api/queries.ts';
+import { useState } from 'react';
+import { useRemove, useRestore } from '../api/queries.ts';
 import { HabitIcon } from '../habits/habit-icon.tsx';
 import { smooth } from '../ui/motion.ts';
 import { Sheet } from '../ui/sheet.tsx';
@@ -13,6 +15,8 @@ interface Props {
 
 export function ArchiveSheet({ habits, onClose }: Props) {
   const restore = useRestore();
+  const remove = useRemove();
+  const [doomedId, setDoomedId] = useState<string | null>(null);
 
   return (
     <Sheet title="Архив" label="Архив" onClose={onClose}>
@@ -30,18 +34,47 @@ export function ArchiveSheet({ habits, onClose }: Props) {
               transition={smooth}
             >
               <HabitIcon name={habit.icon} />
-              <span>{habit.title}</span>
-              <button
-                type="button"
-                onClick={(event) => {
-                  // Строка исчезнет, поэтому фокус переходит на само окно.
-                  event.currentTarget.closest('dialog')?.focus();
-                  restore.mutate({ id: habit.id });
-                }}
-              >
-                Вернуть
-                <span className="visually-hidden"> «{habit.title}»</span>
-              </button>
+              {habit.id === doomedId ? (
+                <>
+                  <span>Удалить вместе с историей?</span>
+                  <button
+                    type="button"
+                    data-danger
+                    onClick={(event) => {
+                      // Строка исчезнет, поэтому фокус переходит на само окно.
+                      event.currentTarget.closest('dialog')?.focus();
+                      remove.mutate({ id: habit.id });
+                    }}
+                  >
+                    Удалить
+                  </button>
+                  <button type="button" onClick={() => setDoomedId(null)}>
+                    Нет
+                  </button>
+                </>
+              ) : (
+                <>
+                  <span>{habit.title}</span>
+                  <button
+                    type="button"
+                    onClick={(event) => {
+                      event.currentTarget.closest('dialog')?.focus();
+                      restore.mutate({ id: habit.id });
+                    }}
+                  >
+                    Вернуть
+                    <span className="visually-hidden"> «{habit.title}»</span>
+                  </button>
+                  <button
+                    type="button"
+                    className={styles.trash}
+                    aria-label={`Удалить «${habit.title}» навсегда`}
+                    onClick={() => setDoomedId(habit.id)}
+                  >
+                    <TrashIcon size={20} weight="bold" />
+                  </button>
+                </>
+              )}
             </motion.li>
           ))}
         </AnimatePresence>

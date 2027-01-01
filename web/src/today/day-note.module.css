@@ -1,0 +1,114 @@
+/* Flex с промежутком 16px: на него рассчитано раскрытие поля. */
+.note {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 8px;
+  padding: 18px 16px;
+  border-radius: var(--radius-large);
+  background: var(--surface);
+}
+
+.note h2 {
+  font: 900 1.5rem/1.05 var(--font-display);
+  letter-spacing: -0.055em;
+}
+
+.moods {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  max-width: 460px;
+}
+
+.moods button {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 4px 0;
+  border-radius: 18px;
+  font-size: clamp(0.6875rem, 3.4vw, 0.875rem);
+  font-weight: 600;
+  transition:
+    opacity 0.25s ease,
+    scale 0.25s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.moods button[aria-pressed='true'] {
+  scale: 1.08;
+}
+
+.moods button[data-dimmed] {
+  opacity: 0.45;
+}
+
+.face {
+  width: min(84%, 64px);
+}
+
+.text {
+  display: grid;
+  gap: 10px;
+  scroll-margin-bottom: var(--nav-space);
+}
+
+.text textarea {
+  width: 100%;
+  min-height: 48px;
+  max-height: 240px;
+  padding: 11px 16px;
+  border: 1.5px solid rgb(255 255 255 / 0.36);
+  border-radius: 16px;
+  background: rgb(0 0 0 / 0.35);
+  resize: none;
+  /* Поле растёт вместе с текстом. */
+  field-sizing: content;
+}
+
+.text textarea::placeholder {
+  color: #9c9ca8;
+}
+
+.text textarea:focus {
+  border-color: var(--brand);
+  outline: none;
+}
+
+.text summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  color: var(--text-muted);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  list-style: none;
+  cursor: pointer;
+}
+
+.text summary::-webkit-details-marker {
+  display: none;
+}
+
+.text summary svg {
+  transition: rotate 0.25s ease;
+}
+
+.text details[open] summary svg {
+  rotate: 180deg;
+}
+
+.text label {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 10px;
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+
+.text button {
+  height: 48px;
+  border-radius: 24px;
+  background: var(--text);
+  color: #000;
+  font-weight: 600;
+}

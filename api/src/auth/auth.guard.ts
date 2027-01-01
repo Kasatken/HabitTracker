@@ -9,6 +9,7 @@ import { addDays, localTime, toDate } from '../calendar.js';
 import { config } from '../config.js';
 import { DatabaseService } from '../database.service.js';
 import type { User } from '../generated/prisma/client.js';
+import { IS_BOT_ONLY, isBot } from './bot.js';
 import type { AuthorizedRequest } from './current-user.decorator.js';
 import { IS_PUBLIC } from './public.decorator.js';
 
@@ -28,6 +29,17 @@ export class AuthGuard implements CanActivate {
     if (this.reflector.get(IS_PUBLIC, context.getHandler())) return true;
 
     const request = context.switchToHttp().getRequest<AuthorizedRequest>();
+    const isBotOnly = this.reflector.get(IS_BOT_ONLY, context.getHandler());
+    if (isBot(request)) {
+      if (!isBotOnly) {
+        request.user = await this.findByChat(
+          request.headers['x-telegram-chat'],
+        );
+      }
+      return true;
+    }
+    if (isBotOnly) throw new UnauthorizedException('Сюда может только бот');
+
     const login = request.headers['tailscale-user-login'] ?? config.DEV_LOGIN;
     if (typeof login !== 'string') {
       throw new UnauthorizedException('Войди в сеть Tailscale');
@@ -38,6 +50,17 @@ export class AuthGuard implements CanActivate {
       readTimezone(request.headers['x-timezone']),
     );
     return true;
+  }
+
+  private async findByChat(chatId: unknown): Promise<User> {
+    const link =
+      typeof chatId === 'string' &&
+      (await this.database.telegram.findUnique({
+        where: { chatId },
+        include: { user: true },
+      }));
+    if (!link) throw new UnauthorizedException('Чат не подключён к трекеру');
+    return link.user;
   }
 
   private async findOrCreateUser(

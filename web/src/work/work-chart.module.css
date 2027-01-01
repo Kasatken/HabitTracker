@@ -1,0 +1,63 @@
+.metrics {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  margin-inline: -20px;
+  padding: 2px 20px;
+  scrollbar-width: none;
+}
+
+.metrics button {
+  flex: none;
+  height: 40px;
+  padding: 0 14px;
+  border-radius: 20px;
+  background: var(--control);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.metrics button[aria-pressed='true'] {
+  background: var(--brand);
+  color: #0a0a0a;
+}
+
+.bars {
+  display: flex;
+  gap: 3px;
+  height: 120px;
+  margin-top: 10px;
+  touch-action: pan-y;
+}
+
+.bars span {
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
+  border-radius: 5px;
+  background: rgb(255 255 255 / 0.08);
+}
+
+.bars i {
+  display: block;
+  width: 100%;
+  border-radius: 5px;
+  background: var(--brand);
+  transition: height 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.caption {
+  display: flex;
+  justify-content: space-between;
+  min-height: 22px;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+
+.caption strong {
+  color: var(--text);
+  font-weight: 600;
+}

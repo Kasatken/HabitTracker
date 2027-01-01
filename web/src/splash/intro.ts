@@ -1,3 +1,4 @@
+import { currentDay } from '../ui/dates.ts';
 import { createSavedValue } from '../ui/saved-value.ts';
 import { createStore } from '../ui/store.ts';
 
@@ -25,8 +26,4 @@ function shouldPlay(): boolean {
 
 function prefersReducedMotion(): boolean {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-}
-
-function currentDay(): string {
-  return new Date().toLocaleDateString('sv-SE');
 }

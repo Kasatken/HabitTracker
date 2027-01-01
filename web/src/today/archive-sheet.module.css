@@ -12,7 +12,7 @@
 .list li {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
   overflow: hidden;
   padding: 6px 6px 6px 16px;
   border-radius: 18px;
@@ -31,4 +31,20 @@
   background: var(--control);
   box-shadow: var(--control-edge);
   font-weight: 600;
+}
+
+.list .trash {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--text-muted);
+}
+
+.list button[data-danger] {
+  background: #ff5d6c;
+  box-shadow: none;
+  color: #0a0a0a;
 }

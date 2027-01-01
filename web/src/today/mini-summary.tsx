@@ -1,5 +1,6 @@
 import type { HabitCard } from '@contract';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, motion, useIsPresent } from 'motion/react';
+import { createPortal } from 'react-dom';
 import { isClosed } from '../api/optimistic.ts';
 import { DayMascot } from '../ui/day-mascot.tsx';
 import { smooth } from '../ui/motion.ts';
@@ -15,9 +16,11 @@ interface Props {
 
 /** Когда лицо дня уходит за край экрана, оно собирается в строку сверху. */
 export function MiniSummary({ isVisible, progress, scheduled }: Props) {
-  return (
+  // Страница при смене раздела едет вбок, а строка прячется сама, поэтому стоит отдельно.
+  const isPageOpen = useIsPresent();
+  return createPortal(
     <AnimatePresence>
-      {isVisible && progress.total > 0 && (
+      {isPageOpen && isVisible && progress.total > 0 && (
         <motion.button
           type="button"
           className={styles.bar}
@@ -48,6 +51,7 @@ export function MiniSummary({ isVisible, progress, scheduled }: Props) {
           </span>
         </motion.button>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body,
   );
 }

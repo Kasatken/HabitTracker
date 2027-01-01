@@ -1,5 +1,5 @@
 import { weekdayOf } from '../calendar.js';
-import type { Pattern } from '../contract.js';
+import type { Day, Pattern } from '../contract.js';
 import { isClosed } from '../habits/progress.js';
 import type { PastDay } from '../risk/risk-model.js';
 import {
@@ -16,6 +16,8 @@ import {
 } from './statistics.js';
 
 const NOON = 12 * 60;
+/** Настроение от 1 до 5: с такого дня считается тяжёлым. */
+const LOW_MOOD = 2;
 
 type Kind = Pattern['kind'];
 type Subject = Partial<Pick<Pattern, 'habitId' | 'relatedId' | 'weekday'>>;
@@ -24,6 +26,7 @@ type Subject = Partial<Pick<Pattern, 'habitId' | 'relatedId' | 'weekday'>>;
 export function findPatterns(
   habits: HabitHistory[],
   pairs: PairRow[],
+  moods: Map<Day, number>,
 ): Pattern[] {
   const days = habits.flatMap((habit) => habit.days.filter(isFinished));
 
@@ -33,6 +36,7 @@ export function findPatterns(
     findEarlyStart(days),
     findWeakWeekday(days),
     compareNextDay(habits, 'DOMINO', 'MISSED', isClosedDay),
+    findLowMood(days, moods),
   ].filter((pattern) => pattern !== null);
 }
 
@@ -69,6 +73,16 @@ function findWeakWeekday(days: PastDay[]): Pattern | null {
     .filter((pattern) => pattern !== null)
     .filter((pattern) => pattern.rate < pattern.otherRate);
   return weekdays.sort((a, b) => a.rate - b.rate)[0] ?? null;
+}
+
+/** Идут ли рядом тяжёлые дни и срывы. Смотрим только на дни с записью в дневнике. */
+function findLowMood(days: PastDay[], moods: Map<Day, number>): Pattern | null {
+  const [low, others] = splitBy(
+    days.filter((day) => moods.has(day.date)),
+    (day) => moods.get(day.date)! <= LOW_MOOD,
+  );
+  const pattern = createPattern('LOW_MOOD', count(low), count(others));
+  return pattern && pattern.rate < pattern.otherRate ? pattern : null;
 }
 
 /** Что бывает в следующий раз после дня с указанным итогом. */

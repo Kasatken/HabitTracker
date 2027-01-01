@@ -63,6 +63,15 @@ export class HabitsService {
     });
   }
 
+  /** Удаляет вместе с историей, поэтому только из архива: случайно не нажмёшь. */
+  async remove(user: User, id: string): Promise<void> {
+    const habit = await this.findOwned(user, id);
+    if (!habit.archivedAt) {
+      throw new ConflictException('Сначала убери привычку в архив');
+    }
+    await this.database.habit.delete({ where: { id } });
+  }
+
   async findArchived(userId: string): Promise<ArchivedHabit[]> {
     const habits = await this.database.habit.findMany({
       where: { userId, archivedAt: { not: null } },

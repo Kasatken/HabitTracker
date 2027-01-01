@@ -1,9 +1,11 @@
 import type { Day, HabitCard as Habit } from '@contract';
+import { TimerIcon } from '@phosphor-icons/react';
 import { motion } from 'motion/react';
 import type { PointerEvent, Ref } from 'react';
 import { Link, useMatch } from 'react-router';
 import { isClosed } from '../api/optimistic.ts';
 import { HabitIcon } from '../habits/habit-icon.tsx';
+import { canUseTimer, startTimer, useTimer } from '../timer/timer.ts';
 import { plural } from '../ui/dates.ts';
 import { DotGrid } from '../ui/dot-grid.tsx';
 import { smooth } from '../ui/motion.ts';
@@ -24,6 +26,8 @@ interface Props {
   isReturning?: boolean;
   /** Сделанная карточка без календаря. */
   isFolded?: boolean;
+  /** Вид списком: вся карточка в одну строку. */
+  isRow?: boolean;
 }
 
 export function HabitCard({
@@ -34,9 +38,11 @@ export function HabitCard({
   isPaused,
   isReturning = false,
   isFolded = false,
+  isRow = false,
 }: Props) {
   const openHabit = useMatch('/habits/:id')?.params.id;
   const isRisky = !isPaused && habit.risk !== null && habit.risk >= HIGH_RISK;
+  const hasTimer = useTimer() === null && canUseTimer(habit) && !isRow;
 
   return (
     <motion.article
@@ -47,6 +53,9 @@ export function HabitCard({
       data-color={habit.color}
       data-closed={isClosed(habit.status) || undefined}
       data-open={openHabit === habit.id || undefined}
+      data-folded={isFolded || undefined}
+      data-row={isRow || undefined}
+      data-with-timer={hasTimer || undefined}
       initial={{ opacity: 0, scale: 0.9 }}
       animate={{ opacity: 1, scale: 1 }}
       exit={{ opacity: 0, scale: 0.9 }}
@@ -71,9 +80,11 @@ export function HabitCard({
             </kbd>
           )}
         </span>
-        {!isFolded && (
+        {(isRow || !isFolded) && (
           <>
-            <DotGrid history={habit.history} today={date} weeks={WEEKS} />
+            {!isRow && (
+              <DotGrid history={habit.history} today={date} weeks={WEEKS} />
+            )}
             <span className={styles.stats}>
               {habit.consistency !== null && (
                 <span className={styles.consistency}>{habit.consistency}%</span>
@@ -87,12 +98,23 @@ export function HabitCard({
           </>
         )}
       </Link>
+      {hasTimer && (
+        <button
+          type="button"
+          className={styles.timer}
+          aria-label={`Таймер: ${habit.title}, ${habit.fullGoal}`}
+          onClick={() => startTimer(habit, date)}
+        >
+          <TimerIcon size={22} weight="bold" />
+        </button>
+      )}
       {habit.isScheduledToday && (
         <CheckIn
           habit={habit}
           date={date}
           isRisky={isRisky}
           isCompact={isFolded}
+          isRow={isRow}
         />
       )}
     </motion.article>

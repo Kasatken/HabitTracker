@@ -17,7 +17,7 @@ export function MissedCard({ misses }: { misses: MissedDay[] }) {
 
   const answer = (reason: MissReason) => explain.mutate({ misses, reason });
   const markDone = ({ habitId, date }: MissedDay) =>
-    complete.mutate({ habitId, date, level: 'FULL' });
+    complete({ habitId, date, level: 'FULL' });
 
   return (
     <section className={styles.card} aria-label="Причина пропуска">

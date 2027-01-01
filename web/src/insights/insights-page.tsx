@@ -1,12 +1,19 @@
 import type { HabitCard, InsightsView } from '@contract';
 import { motion } from 'motion/react';
 import { useState } from 'react';
-import { useInsights, useToday } from '../api/queries.ts';
+import {
+  useInsights,
+  useToday,
+  useWeekRecap,
+  useWork,
+} from '../api/queries.ts';
 import { HabitIcon } from '../habits/habit-icon.tsx';
 import { RecapBanner } from '../recap/recap-banner.tsx';
 import { smooth } from '../ui/motion.ts';
 import { RollingNumber } from '../ui/rolling-number.tsx';
 import { StatusScreen } from '../ui/status-screen.tsx';
+import { WorkChart } from '../work/work-chart.tsx';
+import { Diary } from './diary.tsx';
 import styles from './insights-page.module.css';
 import { MissReasons } from './miss-reasons.tsx';
 import { hasTime, TimeHeatmap } from './time-heatmap.tsx';
@@ -20,8 +27,11 @@ export function InsightsPage() {
   const [habitId, setHabitId] = useState<string | null>(null);
   const today = useToday();
   const insights = useInsights(days, habitId);
+  const recap = useWeekRecap();
+  const { data: work } = useWork(days);
 
-  if (!insights.data || !today.data) {
+  // Итоги ждём тоже: появившись позже, баннер сдвинул бы весь экран вниз.
+  if (!insights.data || !today.data || recap.isPending) {
     return (
       <StatusScreen
         error={insights.error ?? today.error}
@@ -38,9 +48,11 @@ export function InsightsPage() {
         <h1>Аналитика</h1>
         <PeriodSwitch value={days} onChange={setDays} />
       </header>
-      <RecapBanner />
+      {recap.data && <RecapBanner recap={recap.data} to="/insights/recap" />}
       <HabitFilter habits={habits} value={habitId} onChange={setHabitId} />
       <Overview insights={insights.data} />
+      {work && <WorkChart days={work.days} />}
+      {insights.data.notes.length > 0 && <Diary notes={insights.data.notes} />}
       <Regularities insights={insights.data} />
     </div>
   );
@@ -63,9 +75,11 @@ function Regularities({ insights }: { insights: InsightsView }) {
   return (
     <>
       <h2 className={styles.subtitle}>Закономерности за три месяца</h2>
-      {hasTime(time) && <TimeHeatmap time={time} />}
-      {hasWeekdays(weekdays) && <WeekdayBars weekdays={weekdays} />}
-      {missReasons.length > 0 && <MissReasons reasons={missReasons} />}
+      <div className={styles.cards}>
+        {hasTime(time) && <TimeHeatmap time={time} />}
+        {hasWeekdays(weekdays) && <WeekdayBars weekdays={weekdays} />}
+        {missReasons.length > 0 && <MissReasons reasons={missReasons} />}
+      </div>
     </>
   );
 }
@@ -84,7 +98,7 @@ function Overview({ insights }: { insights: InsightsView }) {
           )}
         </strong>
         <span>
-          индекс консистентности
+          стабильность
           <small>доля закрытых дней</small>
         </span>
       </p>

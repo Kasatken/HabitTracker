@@ -1,7 +1,9 @@
 import { Body, Controller, Delete, HttpCode, Param, Put } from '@nestjs/common';
 import { CurrentUser } from '../auth/current-user.decorator.js';
 import {
-  type CompletionLevel,
+  type AmountInput,
+  amountSchema,
+  type CompleteInput,
   completeSchema,
   type EntryParams,
   entryParamsSchema,
@@ -20,9 +22,19 @@ export class EntriesController {
   complete(
     @CurrentUser() user: User,
     @Param({ schema: entryParamsSchema }) { habitId, date }: EntryParams,
-    @Body({ schema: completeSchema }) { level }: { level: CompletionLevel },
+    @Body({ schema: completeSchema }) input: CompleteInput,
   ): Promise<void> {
-    return this.entries.complete(user, habitId, date, level);
+    return this.entries.complete(user, habitId, date, input);
+  }
+
+  @Put('amount')
+  @HttpCode(204)
+  setAmount(
+    @CurrentUser() user: User,
+    @Param({ schema: entryParamsSchema }) { habitId, date }: EntryParams,
+    @Body({ schema: amountSchema }) input: AmountInput,
+  ): Promise<void> {
+    return this.entries.setAmount(user, habitId, date, input);
   }
 
   @Delete()

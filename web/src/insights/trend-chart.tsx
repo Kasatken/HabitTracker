@@ -14,7 +14,7 @@ interface Point {
 
 const SCALE_STEP = 20;
 
-/** Линия индекса. Наведение или касание показывает точное значение дня. */
+/** Линия стабильности. Наведение или касание показывает точное значение дня. */
 export function TrendChart({ trend }: { trend: InsightsView['trend'] }) {
   const [active, setActive] = useState<Point | null>(null);
   // Шкала подстраивается под данные, иначе линия кажется плоской.
@@ -67,7 +67,7 @@ export function TrendChart({ trend }: { trend: InsightsView['trend'] }) {
       <div
         className={styles.plot}
         role="img"
-        aria-label={`Индекс с ${formatDay(points[0]!.date)} по ${formatDay(last.date)}: от ${points[0]!.value}% до ${last.value}%`}
+        aria-label={`Стабильность с ${formatDay(points[0]!.date)} по ${formatDay(last.date)}: от ${points[0]!.value}% до ${last.value}%`}
         onPointerMove={selectNearest}
         onPointerDown={selectNearest}
         onPointerLeave={() => setActive(null)}
@@ -81,15 +81,17 @@ export function TrendChart({ trend }: { trend: InsightsView['trend'] }) {
             <span>{value}%</span>
           </span>
         ))}
-        <svg viewBox="0 0 100 100" preserveAspectRatio="none">
-          <motion.path
-            key={line}
-            d={`M${line}`}
-            initial={{ pathLength: 0 }}
-            animate={{ pathLength: 1 }}
-            transition={{ duration: 0.7, ease: [0.2, 0, 0, 1] }}
-          />
-        </svg>
+        {/* Открываем линию маской: pathLength в растянутом svg рвёт её на штрихи. */}
+        <motion.svg
+          key={line}
+          viewBox="0 0 100 100"
+          preserveAspectRatio="none"
+          initial={{ clipPath: 'inset(-8px 100% -8px -8px)' }}
+          animate={{ clipPath: 'inset(-8px -8px -8px -8px)' }}
+          transition={{ duration: 0.7, ease: [0.2, 0, 0, 1] }}
+        >
+          <path d={`M${line}`} />
+        </motion.svg>
         <span
           className={styles.dot}
           style={{ left: `${shown.x}%`, top: `${shown.y}%` }}

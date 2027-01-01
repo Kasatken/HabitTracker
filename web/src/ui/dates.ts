@@ -9,6 +9,22 @@ export function addDays(day: Day, count: number): Day {
   return new Date(time).toISOString().slice(0, 10);
 }
 
+/** Какой сейчас день на этом устройстве. */
+export function currentDay(): Day {
+  return new Date().toLocaleDateString('sv-SE');
+}
+
+export function currentMinute(): number {
+  const now = new Date();
+  return now.getHours() * 60 + now.getMinutes();
+}
+
+/** Сколько миллисекунд до полуночи, с запасом в секунду. */
+export function msUntilTomorrow(): number {
+  const now = new Date();
+  return new Date(now).setHours(24, 0, 1, 0) - now.getTime();
+}
+
 /** 1 — понедельник, 7 — воскресенье. */
 export function weekdayOf(day: Day): number {
   return new Date(`${day}T00:00:00Z`).getUTCDay() || 7;

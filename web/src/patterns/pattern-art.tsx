@@ -3,6 +3,7 @@ import { LinkIcon, SunIcon } from '@phosphor-icons/react';
 import { motion } from 'motion/react';
 import { HabitIcon } from '../habits/habit-icon.tsx';
 import { WEEKDAYS } from '../ui/dates.ts';
+import { DayMascot } from '../ui/day-mascot.tsx';
 import { lively } from '../ui/motion.ts';
 import { StickerText } from '../ui/sticker-text.tsx';
 import styles from './pattern-art.module.css';
@@ -105,6 +106,12 @@ export function PatternArt({
               transition={{ ...lively, delay: 0.3 + index * 0.12 }}
             />
           ))}
+        </span>
+      );
+    case 'LOW_MOOD':
+      return (
+        <span className={styles.face}>
+          <DayMascot mood="sad" />
         </span>
       );
   }

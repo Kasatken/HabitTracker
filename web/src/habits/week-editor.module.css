@@ -1,0 +1,100 @@
+.editor {
+  border-radius: 16px;
+  background: var(--control);
+  box-shadow: var(--control-edge);
+}
+
+.editor summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 0 16px;
+  font-weight: 500;
+  list-style: none;
+  cursor: pointer;
+}
+
+.editor summary::-webkit-details-marker {
+  display: none;
+}
+
+.editor summary span {
+  flex: 1;
+}
+
+.editor summary > svg:last-child {
+  transition: rotate 0.25s ease;
+}
+
+.editor[open] summary > svg:last-child {
+  rotate: 180deg;
+}
+
+.days,
+.options {
+  display: grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  gap: 4px;
+  padding: 4px 12px;
+}
+
+.options {
+  gap: 6px;
+  padding-block: 8px 14px;
+}
+
+.days button {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  max-width: 64px;
+  padding: 8px 0 10px;
+  border-radius: 14px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  transition: background-color 0.2s ease;
+}
+
+.days button[aria-pressed='true'] {
+  background: rgb(255 255 255 / 0.2);
+}
+
+/* Те же обозначения, что и в календаре. */
+.days i {
+  width: 18px;
+  height: 18px;
+  border: 1.5px solid color-mix(in oklab, var(--accent) 65%, #000);
+  border-radius: 5px;
+  transition: background-color 0.2s ease;
+}
+
+.days i[data-status='FULL'] {
+  background: var(--accent);
+}
+
+.days i[data-status='MINIMUM'] {
+  background: linear-gradient(transparent 50%, var(--accent) 50%);
+}
+
+.days i[data-status='FROZEN'] {
+  border-color: var(--frost);
+  background: var(--frost);
+}
+
+.options button {
+  height: 44px;
+  border-radius: 14px;
+  background: rgb(0 0 0 / 0.3);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.options button[aria-pressed='true'] {
+  background: var(--accent);
+  color: #0a0a0a;
+}

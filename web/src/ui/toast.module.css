@@ -1,11 +1,17 @@
 .area {
   position: fixed;
   z-index: 30;
-  right: var(--page-padding);
-  bottom: calc(96px + env(safe-area-inset-bottom));
-  left: var(--page-padding);
+  inset: auto var(--page-padding)
+    calc(96px + var(--timer-space) + env(safe-area-inset-bottom));
   display: grid;
   justify-items: center;
+  width: auto;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  background: none;
+  color: inherit;
   pointer-events: none;
 }
 

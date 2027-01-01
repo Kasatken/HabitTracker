@@ -1,9 +1,12 @@
 import type { BehaviorView, HabitCard } from '@contract';
+import { offline } from '../api/client.ts';
+import { useOutboxSize } from '../api/outbox.ts';
 import { useBehavior } from '../api/queries.ts';
 import { weighHabit } from '../patterns/simulate.ts';
 import { plural } from '../ui/dates.ts';
 import { SpeechBubble } from '../ui/speech-bubble.tsx';
 import { isWaiting, type Progress } from './progress.ts';
+import { showCard } from './show-card.ts';
 
 interface Props {
   habits: HabitCard[];
@@ -25,11 +28,21 @@ const NOTICEABLE_WEIGHT = 0.2;
 /** Реплика питомца: одна мысль о том, как идёт день и с чего начать. */
 export function PetSpeech({ habits, progress, isReturning }: Props) {
   const { data: behavior } = useBehavior();
-  const { text, habit } = chooseSpeech(habits, progress, isReturning, behavior);
+  const isOffline = offline.use();
+  const unsent = useOutboxSize();
+  const { text, habit }: Speech = isOffline
+    ? { text: describeOffline(unsent) }
+    : chooseSpeech(habits, progress, isReturning, behavior);
 
   return (
-    <SpeechBubble text={text} onClick={habit && (() => showCard(habit))} />
+    <SpeechBubble text={text} onClick={habit && (() => showCard(habit.id))} />
   );
+}
+
+function describeOffline(unsent: number): string {
+  return unsent > 0
+    ? `Нет связи. ${plural(unsent, 'отметку', 'отметки', 'отметок')} отправлю позже`
+    : 'Нет связи, но отмечать можно';
 }
 
 function chooseSpeech(
@@ -83,7 +96,7 @@ function findNextHabit(
       habit: leader,
       text:
         closed === 0
-          ? `Начнём с «${leader.title}»?`
+          ? `Сначала «${leader.title}»?`
           : `Теперь «${leader.title}»?`,
     };
   }
@@ -94,14 +107,4 @@ function findNextHabit(
   return risky
     ? { habit: risky, text: `«${risky.title}» хочет сбежать. Держи!` }
     : null;
-}
-
-function showCard(habit: HabitCard) {
-  const card = document.getElementById(`habit-${habit.id}`);
-  card?.scrollIntoView({ block: 'center', behavior: 'smooth' });
-  card?.animate([{ scale: 1 }, { scale: 1.04 }, { scale: 1 }], {
-    duration: 500,
-    delay: 250,
-    easing: 'ease-in-out',
-  });
 }

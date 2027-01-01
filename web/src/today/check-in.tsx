@@ -11,19 +11,28 @@ import { describeSoon } from '../ui/dates.ts';
 import { launchDot } from '../ui/flight.tsx';
 import { smooth } from '../ui/motion.ts';
 import styles from './check-in.module.css';
+import { Counter } from './counter.tsx';
 
 interface Props {
   habit: HabitCard;
   date: Day;
   isRisky: boolean;
   isCompact: boolean;
+  /** Карточка-строка: кнопки стоят рядом. */
+  isRow?: boolean;
 }
 
 /**
  * Две кнопки: полный вариант и минимум. После нажатия выбранная кнопка
  * растягивается на всё место и становится отметкой, которую можно снять.
  */
-export function CheckIn({ habit, date, isRisky, isCompact }: Props) {
+export function CheckIn({
+  habit,
+  date,
+  isRisky,
+  isCompact,
+  isRow = false,
+}: Props) {
   const complete = useComplete();
   const undo = useUndo();
   const move = useMove();
@@ -31,11 +40,11 @@ export function CheckIn({ habit, date, isRisky, isCompact }: Props) {
 
   if (habit.status === 'MOVED' && habit.movedTo) {
     return (
-      <div className={styles.actions}>
+      <div className={styles.actions} data-row={isRow || undefined}>
         <button
           type="button"
           className={styles.moved}
-          onClick={() => undo.mutate(target)}
+          onClick={() => undo(target)}
         >
           <CalendarBlankIcon size={20} weight="fill" />
           <span>Перенесено на {describeSoon(habit.movedTo, date)}</span>
@@ -51,28 +60,36 @@ export function CheckIn({ habit, date, isRisky, isCompact }: Props) {
 
   const levels = chooseLevels(habit, isRisky);
   return (
-    <div className={styles.actions} data-compact={isCompact || undefined}>
+    <div
+      className={styles.actions}
+      data-compact={isCompact || undefined}
+      data-row={isRow || undefined}
+    >
+      {habit.step !== null && (
+        <Counter habit={habit} step={habit.step} date={date} />
+      )}
       <AnimatePresence initial={false} mode="popLayout">
-        {levels.map((level, index) => (
-          <LevelButton
-            key={level}
-            level={level}
-            habit={habit}
-            isMain={index === 0}
-            isAlone={levels.length === 1 && !isCompact}
-            onClick={(event) => {
-              if (habit.status === level) {
-                undo.mutate(target);
-                return;
-              }
-              launchDot(event.currentTarget);
-              navigator.vibrate?.(12);
-              complete.mutate({ ...target, level });
-            }}
-          />
-        ))}
+        {habit.step === null &&
+          levels.map((level, index) => (
+            <LevelButton
+              key={level}
+              level={level}
+              habit={habit}
+              isMain={index === 0}
+              isAlone={levels.length === 1 && !isCompact && !isRow}
+              onClick={(event) => {
+                if (habit.status === level) {
+                  undo(target);
+                  return;
+                }
+                launchDot(event.currentTarget);
+                navigator.vibrate?.(12);
+                complete({ ...target, level });
+              }}
+            />
+          ))}
       </AnimatePresence>
-      {isRisky && habit.canMoveTo && (
+      {isRisky && !isRow && habit.canMoveTo && (
         <button
           type="button"
           className={styles.move}

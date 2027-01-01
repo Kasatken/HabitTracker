@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { addDays, localTime, toDate } from '../calendar.js';
+import { addDays, localTime, toDate, toDay } from '../calendar.js';
 import type {
   Day,
   InsightsQuery,
@@ -26,13 +26,17 @@ export class InsightsService {
   async getInsights(user: User, query: InsightsQuery): Promise<InsightsView> {
     const today = localTime(user.timezone).day;
     const firstDay = addDays(today, -PATTERN_DAYS);
-    const [habits, missReasons] = await Promise.all([
+    const windowStart = addDays(today, 1 - query.days);
+    const [habits, missReasons, notes] = await Promise.all([
       this.habits.loadWithDays(user.id, firstDay, { habitId: query.habitId }),
       this.countMissReasons(user.id, firstDay, today, query.habitId),
+      this.database.dayNote.findMany({
+        where: { userId: user.id, date: { gte: toDate(windowStart) } },
+        orderBy: { date: 'desc' },
+      }),
     ]);
 
     const days = habits.flatMap((habit) => habit.days);
-    const windowStart = addDays(today, 1 - query.days);
     const windowStatuses = days
       .filter((day) => day.date >= windowStart)
       .map((day) => day.status);
@@ -48,6 +52,14 @@ export class InsightsService {
       time: buildTimeProfile(days),
       weekdays: rateWeekdays(days),
       missReasons,
+      notes: notes.map(({ date, mood, text, liked, disliked, tomorrow }) => ({
+        date: toDay(date),
+        mood,
+        text,
+        liked,
+        disliked,
+        tomorrow,
+      })),
     };
   }
 

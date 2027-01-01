@@ -1,5 +1,6 @@
 .page {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
 }
 
@@ -139,23 +140,19 @@
   font-size: 0.9375rem;
 }
 
+/* Карточки одной высоты занимают весь ряд, сколько бы их ни было. */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 16px;
+}
+
 @media (min-width: 900px) {
   .page {
-    grid-template-columns: 1fr 1fr;
-    align-items: start;
     padding-top: 24px;
   }
 
   .filter {
     flex-wrap: wrap;
-  }
-
-  .header,
-  .filter,
-  .subtitle,
-  .later,
-  .page > :nth-child(2),
-  .overview {
-    grid-column: 1 / -1;
   }
 }

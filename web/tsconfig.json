@@ -6,7 +6,11 @@
     "moduleResolution": "bundler",
     "jsx": "react-jsx",
     "types": ["vite/client"],
-    "paths": { "@contract": ["../api/src/contract.ts"] },
+    "paths": {
+      "@contract": ["../api/src/contract.ts"],
+      "@goals": ["../api/src/goals.ts"],
+      "@metrics": ["../api/src/metrics.ts"]
+    },
     "strict": true,
     "noUncheckedIndexedAccess": true,
     "noUnusedLocals": true,

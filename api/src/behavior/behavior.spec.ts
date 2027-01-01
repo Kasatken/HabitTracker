@@ -103,10 +103,12 @@ it('перерывом считает только несколько пусты
 
 describe('паттерны', () => {
   const kinds = (habits: HabitHistory[]) =>
-    findPatterns(habits, []).map((pattern) => pattern.kind);
+    findPatterns(habits, [], new Map()).map((pattern) => pattern.kind);
 
   it('цепочка говорит теми же числами, что и карта', () => {
-    expect(findPatterns([leader, follower], [pair])[0]).toMatchObject({
+    expect(
+      findPatterns([leader, follower], [pair], new Map())[0],
+    ).toMatchObject({
       kind: 'CHAIN',
       habitId: 'утро',
       relatedId: 'вечер',
@@ -131,6 +133,15 @@ describe('паттерны', () => {
       repeat(['MINIMUM', 'FULL', 'MISSED', 'MISSED']),
     );
     expect(kinds([habit])).toContain('MINIMUM_HELPS');
+  });
+
+  it('связывает срывы с тяжёлым настроением', () => {
+    const moods = new Map(
+      leader.days.map(({ date, status }) => [date, status === 'FULL' ? 4 : 1]),
+    );
+    expect(findPatterns([leader], [], moods)).toContainEqual(
+      expect.objectContaining({ kind: 'LOW_MOOD', rate: 0, otherRate: 100 }),
+    );
   });
 
   it('молчит, когда всё ровно', () => {

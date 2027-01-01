@@ -56,7 +56,7 @@ function compareWeeks(current: number, previous: number | null): string {
   if (Math.abs(difference) < 3) return 'Ровно, как неделей раньше';
   return difference > 0
     ? `На ${difference}% больше, чем неделей раньше`
-    : 'Неделя вышла труднее прошлой. Индекс помнит и хорошие дни';
+    : 'Неделя вышла труднее прошлой. Хорошие дни тоже в счёт';
 }
 
 export function FreshStartSlide() {
@@ -68,7 +68,7 @@ export function FreshStartSlide() {
       <p className={styles.lead}>Прошлая неделя вышла пустой, так бывает</p>
       <h2>Сегодня хватит одного минимума</h2>
       <p className={styles.note}>
-        Вся история на месте. Один маленький шаг, и индекс снова растёт.
+        Вся история на месте. Один маленький шаг, и стабильность снова растёт.
       </p>
     </>
   );

@@ -74,6 +74,10 @@ export function MapNodeButton({
       onDragStart={() => {
         wasDragged.current = true;
       }}
+      onDragEnd={() => {
+        // Круг отпустили мимо: нажатия не будет, а следующее не должно пропасть.
+        wasDragged.current = false;
+      }}
     >
       <motion.button
         type="button"
