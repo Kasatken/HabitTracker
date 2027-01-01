@@ -7,3 +7,6 @@ test-results
 **/.DS_Store
 docs
 .github
+bot
+backups
+vault

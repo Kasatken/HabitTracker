@@ -4,3 +4,5 @@ dist
 /api/src/generated
 /test-results
 .DS_Store
+/backups
+/vault

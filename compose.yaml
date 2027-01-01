@@ -25,6 +25,14 @@ services:
     environment:
       APP_URL: ${APP_URL:?Впиши адрес трекера в .env}
       DATABASE_URL: mysql://tracker:${MYSQL_PASSWORD}@database:3306/tracker?allowPublicKeyRetrieval=true
+      BOT_SECRET: ${BOT_SECRET:-}
+      SECRET_KEY: ${SECRET_KEY:-}
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      AI_MODEL: ${AI_MODEL:-}
+      AI_MONTHLY_LIMIT_USD: ${AI_MONTHLY_LIMIT_USD:-1}
+      OBSIDIAN_DIR: ${OBSIDIAN_DIR:+/vault}
+    volumes:
+      - ${OBSIDIAN_DIR:-./vault}:/vault
     ports:
       # Только для самого сервера: в сеть трекер отдаёт tailscale serve.
       - 127.0.0.1:3000:3000
@@ -35,6 +43,42 @@ services:
         - -e
         - "fetch('http://localhost:3000/api/health').then((r) => process.exit(r.ok ? 0 : 1))"
       interval: 30s
+
+  # Каждую ночь кладёт в папку backups зашифрованную копию базы.
+  backup:
+    image: mysql:8.4
+    restart: unless-stopped
+    init: true
+    depends_on:
+      database:
+        condition: service_healthy
+    environment:
+      MYSQL_PWD: ${MYSQL_PASSWORD}
+      BACKUP_KEY: ${SECRET_KEY:-${MYSQL_PASSWORD}}
+    volumes:
+      - ./scripts/backup.sh:/backup.sh:ro
+      - ./backups:/backups
+    entrypoint: [sh, /backup.sh]
+    command: [nightly]
+
+  # Запускается, только если в .env есть COMPOSE_PROFILES=telegram.
+  bot:
+    build: bot
+    profiles: [telegram]
+    restart: unless-stopped
+    depends_on:
+      app:
+        condition: service_healthy
+    environment:
+      TELEGRAM_TOKEN: ${TELEGRAM_TOKEN:-}
+      TELEGRAM_OWNER_ID: ${TELEGRAM_OWNER_ID:-}
+      BOT_SECRET: ${BOT_SECRET:-}
+      BACKUP_DIR: /backups
+    volumes:
+      - ./backups:/backups:ro
+    read_only: true
+    cap_drop: [ALL]
+    mem_limit: 64m
 
 volumes:
   database:

@@ -29,6 +29,23 @@ jobs:
       - run: npx tsc
       - run: npm test
 
+  bot:
+    name: Бот
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: bot
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: bot/go.mod
+          cache: false
+      - run: test -z "$(gofmt -l .)"
+      - run: go vet ./...
+      - run: go test -race ./...
+
   browser:
     name: Сценарии в браузере
     runs-on: ubuntu-latest
@@ -54,15 +71,20 @@ jobs:
         run: |
           echo "APP_URL=https://tracker.test" > .env
           echo "MYSQL_PASSWORD=$(openssl rand -hex 24)" >> .env
+          echo "SECRET_KEY=$(openssl rand -hex 24)" >> .env
       - run: docker compose up -d --build --wait --wait-timeout 180
       - name: Трекер отвечает своему пользователю и не пускает чужих
         run: |
           curl -fsS http://localhost:3000/api/health
           curl -fsS -H 'Host: tracker.test' -H 'Tailscale-User-Login: ci@test' http://localhost:3000/api/today
           test "$(curl -s -o /dev/null -w '%{http_code}' -H 'Host: tracker.test' http://localhost:3000/api/today)" = 401
-      - name: Копия базы создаётся
+      - name: Бот собирается и без токена объясняет, чего ему не хватает
         run: |
-          docker compose exec -T database sh -c 'mysqldump --no-tablespaces -u tracker -p"$MYSQL_PASSWORD" tracker' > backup.sql
-          grep -c 'CREATE TABLE' backup.sql
+          docker compose --profile telegram build bot
+          docker compose run --rm --no-deps bot 2>&1 | grep TELEGRAM_TOKEN
+      - name: Копия базы создаётся и восстанавливается
+        run: |
+          docker compose run --rm backup now
+          docker compose run --rm backup restore "$(ls backups)"
       - if: failure()
         run: docker compose logs
