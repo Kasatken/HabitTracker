@@ -9,4 +9,5 @@ docs
 .github
 bot
 backups
+*.sql.gz
 vault

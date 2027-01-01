@@ -5,7 +5,9 @@ COPY package.json package-lock.json ./
 COPY api/package.json api/prisma.config.ts api/
 COPY api/prisma api/prisma
 COPY web/package.json web/
-RUN npm ci
+# Скачанное остаётся в кеше сборки: если сеть оборвётся, повтор продолжит, а не начнёт сначала.
+RUN --mount=type=cache,target=/root/.npm \
+  npm ci --prefer-offline --maxsockets=5 --fetch-retries=5
 COPY . .
 RUN npm run build && npm prune --omit=dev
 
