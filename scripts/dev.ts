@@ -14,6 +14,9 @@ const environment = {
   APP_URL: 'http://localhost:5173',
   DATABASE_URL: 'mysql://root@127.0.0.1:3307/tracker',
   DEV_LOGIN: 'dev@localhost',
+  BOT_SECRET: 'secret-for-development-only-000000',
+  SECRET_KEY: 'key-for-development-only-0000000000',
+  TRACKER_URL: 'http://127.0.0.1:3000',
 };
 
 const database = await createDB({
@@ -27,11 +30,16 @@ execFileSync('npx', ['prisma', 'migrate', 'deploy'], {
   stdio: 'inherit',
 });
 
-const programs = [start('api'), start('web')];
+const programs = [
+  start('api', 'npm', ['run', 'dev']),
+  start('web', 'npm', ['run', 'dev']),
+];
+// Бот подключается, если задан токен тестового бота и установлен Go.
+if (process.env.TELEGRAM_TOKEN) programs.push(start('bot', 'go', ['run', '.']));
 let isStopping = false;
 
-function start(folder: string): ChildProcess {
-  const program = spawn('npm', ['run', 'dev'], {
+function start(folder: string, command: string, args: string[]): ChildProcess {
+  const program = spawn(command, args, {
     cwd: join(root, folder),
     env: environment,
     stdio: 'inherit',
