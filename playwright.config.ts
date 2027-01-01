@@ -4,6 +4,8 @@ export default defineConfig({
   testDir: 'e2e',
   fullyParallel: true,
   workers: 4,
+  // На GitHub название упавшего сценария видно прямо на странице запуска.
+  reporter: process.env.CI ? [['list'], ['github']] : 'list',
   webServer: {
     command: 'node e2e/server.ts',
     url: 'http://localhost:3100/api/health',
